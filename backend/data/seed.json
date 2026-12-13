@@ -1,0 +1,2149 @@
+{
+  "generated_at": "2026-12-12T10:48:32.541Z",
+  "source_file": "6f8d3677-PawCare___Preview_for_testers.html",
+  "source_bytes": 369864,
+  "counts": {
+    "animals": 8,
+    "symptoms": 78,
+    "diseases": 26,
+    "ui_strings": 174,
+    "enriched_diseases": 26,
+    "ui_patches_folded_in": 1
+  },
+  "animals": [
+    {
+      "slug": "dogs",
+      "name_en": "Dogs",
+      "name_ur": "کتے",
+      "sort_order": 0
+    },
+    {
+      "slug": "cats",
+      "name_en": "Cats",
+      "name_ur": "بلیاں",
+      "sort_order": 1
+    },
+    {
+      "slug": "birds",
+      "name_en": "Birds",
+      "name_ur": "پرندے",
+      "sort_order": 2
+    },
+    {
+      "slug": "cattle",
+      "name_en": "Cattle",
+      "name_ur": "مویشی (گائے بھینس)",
+      "sort_order": 3
+    },
+    {
+      "slug": "goats-and-sheep",
+      "name_en": "Goats and sheep",
+      "name_ur": "بکریاں اور بھیڑیں",
+      "sort_order": 4
+    },
+    {
+      "slug": "horses",
+      "name_en": "Horses",
+      "name_ur": "گھوڑے",
+      "sort_order": 5
+    },
+    {
+      "slug": "rabbits",
+      "name_en": "Rabbits",
+      "name_ur": "خرگوش",
+      "sort_order": 6
+    },
+    {
+      "slug": "other-farm-animals",
+      "name_en": "Other farm animals",
+      "name_ur": "دیگر فارمی جانور",
+      "sort_order": 7
+    }
+  ],
+  "symptoms": [
+    {
+      "slug": "abdominal-pain",
+      "name_en": "Abdominal pain",
+      "name_ur": "پیٹ درد"
+    },
+    {
+      "slug": "aggression",
+      "name_en": "Aggression",
+      "name_ur": "جارحیت"
+    },
+    {
+      "slug": "anemia",
+      "name_en": "Anemia",
+      "name_ur": "خون کی کمی"
+    },
+    {
+      "slug": "behavior-change",
+      "name_en": "Behavior change",
+      "name_ur": "رویے میں تبدیلی"
+    },
+    {
+      "slug": "bloat",
+      "name_en": "Bloat",
+      "name_ur": "پیٹ پھولنا"
+    },
+    {
+      "slug": "bloated-belly",
+      "name_en": "Bloated belly",
+      "name_ur": "پھولا ہوا پیٹ"
+    },
+    {
+      "slug": "blood-in-urine",
+      "name_en": "Blood in urine",
+      "name_ur": "پیشاب میں خون"
+    },
+    {
+      "slug": "bloody-diarrhea",
+      "name_en": "Bloody diarrhea",
+      "name_ur": "خونی دست"
+    },
+    {
+      "slug": "bloody-stool",
+      "name_en": "Bloody stool",
+      "name_ur": "خونی پاخانہ"
+    },
+    {
+      "slug": "bounding-pulse",
+      "name_en": "Bounding pulse",
+      "name_ur": "تیز نبض"
+    },
+    {
+      "slug": "breathing-noise",
+      "name_en": "Breathing noise",
+      "name_ur": "سانس میں آواز"
+    },
+    {
+      "slug": "clotted-milk",
+      "name_en": "Clotted milk",
+      "name_ur": "دودھ پھٹنا"
+    },
+    {
+      "slug": "convulsions",
+      "name_en": "Convulsions",
+      "name_ur": "جھٹکے"
+    },
+    {
+      "slug": "cough",
+      "name_en": "Cough",
+      "name_ur": "کھانسی"
+    },
+    {
+      "slug": "crying-while-urinating",
+      "name_en": "Crying while urinating",
+      "name_ur": "پیشاب کے دوران چیخنا"
+    },
+    {
+      "slug": "dark-ear-debris",
+      "name_en": "Dark ear debris",
+      "name_ur": "کان میں کالا میل"
+    },
+    {
+      "slug": "diamond-shaped-skin-patches",
+      "name_en": "Diamond-shaped skin patches",
+      "name_ur": "جلد پر ہیرے نما دھبے"
+    },
+    {
+      "slug": "diarrhea",
+      "name_en": "Diarrhea",
+      "name_ur": "دست"
+    },
+    {
+      "slug": "difficulty-breathing",
+      "name_en": "Difficulty breathing",
+      "name_ur": "سانس لینے میں دقت"
+    },
+    {
+      "slug": "difficulty-swallowing",
+      "name_en": "Difficulty swallowing",
+      "name_ur": "نگلنے میں دقت"
+    },
+    {
+      "slug": "drop-in-egg-production",
+      "name_en": "Drop in egg production",
+      "name_ur": "انڈوں میں کمی"
+    },
+    {
+      "slug": "dry-hacking-cough",
+      "name_en": "Dry hacking cough",
+      "name_ur": "خشک کھانسی"
+    },
+    {
+      "slug": "excess-drooling",
+      "name_en": "Excess drooling",
+      "name_ur": "زیادہ رال ٹپکنا"
+    },
+    {
+      "slug": "eye-discharge",
+      "name_en": "Eye discharge",
+      "name_ur": "آنکھ سے رطوبت"
+    },
+    {
+      "slug": "fear-of-water",
+      "name_en": "Fear of water",
+      "name_ur": "پانی سے ڈر"
+    },
+    {
+      "slug": "fever",
+      "name_en": "Fever",
+      "name_ur": "بخار"
+    },
+    {
+      "slug": "fluffed-feathers",
+      "name_en": "Fluffed feathers",
+      "name_ur": "پر پھلانا"
+    },
+    {
+      "slug": "frequent-litter-box-visits",
+      "name_en": "Frequent litter box visits",
+      "name_ur": "بار بار لٹر باکس جانا"
+    },
+    {
+      "slug": "green-diarrhea",
+      "name_en": "Green diarrhea",
+      "name_ur": "سبز دست"
+    },
+    {
+      "slug": "green-droppings",
+      "name_en": "Green droppings",
+      "name_ur": "سبز بیٹ"
+    },
+    {
+      "slug": "hair-loss",
+      "name_en": "Hair loss",
+      "name_ur": "بال جھڑنا"
+    },
+    {
+      "slug": "head-shaking",
+      "name_en": "Head shaking",
+      "name_ur": "سر ہلانا"
+    },
+    {
+      "slug": "head-tilt",
+      "name_en": "Head tilt",
+      "name_ur": "سر کا ایک طرف جھکنا"
+    },
+    {
+      "slug": "heat-in-hooves",
+      "name_en": "Heat in hooves",
+      "name_ur": "کھروں میں گرمی"
+    },
+    {
+      "slug": "hunched-posture",
+      "name_en": "Hunched posture",
+      "name_ur": "کبڑا ہو کر بیٹھنا"
+    },
+    {
+      "slug": "kicking-at-belly",
+      "name_en": "Kicking at belly",
+      "name_ur": "پیٹ پر لات مارنا"
+    },
+    {
+      "slug": "lameness",
+      "name_en": "Lameness",
+      "name_ur": "لنگڑاہٹ"
+    },
+    {
+      "slug": "leaning-back",
+      "name_en": "Leaning back",
+      "name_ur": "پیچھے جھکنا"
+    },
+    {
+      "slug": "lethargy",
+      "name_en": "Lethargy",
+      "name_ur": "سستی"
+    },
+    {
+      "slug": "looking-at-flank",
+      "name_en": "Looking at flank",
+      "name_ur": "پہلو کو دیکھنا"
+    },
+    {
+      "slug": "loss-of-appetite",
+      "name_en": "Loss of appetite",
+      "name_ur": "بھوک نہ لگنا"
+    },
+    {
+      "slug": "mild-fever",
+      "name_en": "Mild fever",
+      "name_ur": "ہلکا بخار"
+    },
+    {
+      "slug": "mouth-blisters",
+      "name_en": "Mouth blisters",
+      "name_ur": "منہ میں چھالے"
+    },
+    {
+      "slug": "mouth-sores",
+      "name_en": "Mouth sores",
+      "name_ur": "منہ کے زخم"
+    },
+    {
+      "slug": "nasal-discharge",
+      "name_en": "Nasal discharge",
+      "name_ur": "ناک سے رطوبت"
+    },
+    {
+      "slug": "pain-on-milking",
+      "name_en": "Pain on milking",
+      "name_ur": "دودھ دوہتے وقت درد"
+    },
+    {
+      "slug": "pale-gums",
+      "name_en": "Pale gums",
+      "name_ur": "زرد مسوڑھے"
+    },
+    {
+      "slug": "paralysis",
+      "name_en": "Paralysis",
+      "name_ur": "فالج"
+    },
+    {
+      "slug": "pawing",
+      "name_en": "Pawing",
+      "name_ur": "زمین کریدنا"
+    },
+    {
+      "slug": "poor-growth",
+      "name_en": "Poor growth",
+      "name_ur": "کمزور نشوونما"
+    },
+    {
+      "slug": "red-skin",
+      "name_en": "Red skin",
+      "name_ur": "جلد کی سرخی"
+    },
+    {
+      "slug": "reduced-milk",
+      "name_en": "Reduced milk",
+      "name_ur": "دودھ میں کمی"
+    },
+    {
+      "slug": "reluctance-to-walk",
+      "name_en": "Reluctance to walk",
+      "name_ur": "چلنے سے گریز"
+    },
+    {
+      "slug": "restlessness",
+      "name_en": "Restlessness",
+      "name_ur": "بے چینی"
+    },
+    {
+      "slug": "rolling",
+      "name_en": "Rolling",
+      "name_ur": "لوٹنا"
+    },
+    {
+      "slug": "scratching",
+      "name_en": "Scratching",
+      "name_ur": "کھجانا"
+    },
+    {
+      "slug": "seizures",
+      "name_en": "Seizures",
+      "name_ur": "دورے"
+    },
+    {
+      "slug": "shifting-weight",
+      "name_en": "Shifting weight",
+      "name_ur": "وزن بدلتے رہنا"
+    },
+    {
+      "slug": "skin-nodules",
+      "name_en": "Skin nodules",
+      "name_ur": "جلد پر گانٹھیں"
+    },
+    {
+      "slug": "small-or-no-droppings",
+      "name_en": "Small or no droppings",
+      "name_ur": "مینگنیاں کم یا نہیں"
+    },
+    {
+      "slug": "sneezing",
+      "name_en": "Sneezing",
+      "name_ur": "چھینکیں"
+    },
+    {
+      "slug": "straining-to-urinate",
+      "name_en": "Straining to urinate",
+      "name_ur": "پیشاب کے لیے زور لگانا"
+    },
+    {
+      "slug": "sudden-death",
+      "name_en": "Sudden death",
+      "name_ur": "اچانک موت"
+    },
+    {
+      "slug": "sweating",
+      "name_en": "Sweating",
+      "name_ur": "پسینہ آنا"
+    },
+    {
+      "slug": "swollen-jaw-glands",
+      "name_en": "Swollen jaw glands",
+      "name_ur": "جبڑے کے غدود کی سوجن"
+    },
+    {
+      "slug": "swollen-joints",
+      "name_en": "Swollen joints",
+      "name_ur": "جوڑوں کی سوجن"
+    },
+    {
+      "slug": "swollen-left-abdomen",
+      "name_en": "Swollen left abdomen",
+      "name_ur": "بائیں پیٹ کا پھولنا"
+    },
+    {
+      "slug": "swollen-limbs",
+      "name_en": "Swollen limbs",
+      "name_ur": "ٹانگوں کی سوجن"
+    },
+    {
+      "slug": "swollen-lymph-nodes",
+      "name_en": "Swollen lymph nodes",
+      "name_ur": "غدودوں کی سوجن"
+    },
+    {
+      "slug": "swollen-udder",
+      "name_en": "Swollen udder",
+      "name_ur": "تھن کی سوجن"
+    },
+    {
+      "slug": "tail-bobbing",
+      "name_en": "Tail bobbing",
+      "name_ur": "سانس کے ساتھ دم ہلنا"
+    },
+    {
+      "slug": "twisted-neck",
+      "name_en": "Twisted neck",
+      "name_ur": "گردن مڑ جانا"
+    },
+    {
+      "slug": "twitching",
+      "name_en": "Twitching",
+      "name_ur": "پٹھوں کا پھڑکنا"
+    },
+    {
+      "slug": "vomiting",
+      "name_en": "Vomiting",
+      "name_ur": "قے"
+    },
+    {
+      "slug": "watery-eyes",
+      "name_en": "Watery eyes",
+      "name_ur": "آنکھوں سے پانی بہنا"
+    },
+    {
+      "slug": "weakness",
+      "name_en": "Weakness",
+      "name_ur": "کمزوری"
+    },
+    {
+      "slug": "weight-loss",
+      "name_en": "Weight loss",
+      "name_ur": "وزن کم ہونا"
+    },
+    {
+      "slug": "wheezing",
+      "name_en": "Wheezing",
+      "name_ur": "سانس میں سیٹی"
+    }
+  ],
+  "diseases": [
+    {
+      "slug": "canine-parvovirus",
+      "name_en": "Canine Parvovirus",
+      "name_ur": "کینائن پاروو وائرس",
+      "urgent": 1,
+      "cause_en": "Canine parvovirus, spread by contact with infected feces or contaminated surfaces, people and equipment. Puppies and unvaccinated dogs are most at risk.",
+      "cause_ur": "کینائن پاروو وائرس، جو متاثرہ فضلے یا آلودہ جگہوں، لوگوں اور سامان سے پھیلتا ہے۔ پِلّے اور بغیر ٹیکے والے کتے سب سے زیادہ خطرے میں ہیں۔",
+      "prevention_en": "Puppy vaccine series; keep puppies away from unvaccinated dogs.",
+      "prevention_ur": "پِلّوں کو ٹیکوں کا مکمل کورس لگوائیں؛ پِلّوں کو بغیر ٹیکے والے کتوں سے دور رکھیں۔",
+      "care_en": "Keep the dog away from other dogs and go to a vet right away. Do not force food or water if the dog is vomiting.",
+      "care_ur": "کتے کو دوسرے کتوں سے الگ رکھیں اور فوراً ڈاکٹر کے پاس جائیں۔ اگر قے ہو رہی ہو تو زبردستی کھانا یا پانی نہ دیں۔",
+      "vet_advice_en": "Immediately. Early hospital treatment greatly improves survival.",
+      "vet_advice_ur": "فوراً۔ جلد ہسپتال میں علاج سے بچنے کے امکانات بہت بڑھ جاتے ہیں۔",
+      "animals": [
+        "dogs"
+      ],
+      "symptoms": [
+        "vomiting",
+        "bloody-diarrhea",
+        "lethargy",
+        "loss-of-appetite",
+        "fever"
+      ]
+    },
+    {
+      "slug": "canine-distemper",
+      "name_en": "Canine Distemper",
+      "name_ur": "کینائن ڈسٹیمپر",
+      "urgent": 1,
+      "cause_en": "Viral disease spread through air and contact.",
+      "cause_ur": "وائرس سے ہونے والی بیماری جو ہوا اور میل جول سے پھیلتی ہے۔",
+      "prevention_en": "Core vaccination; isolate sick dogs.",
+      "prevention_ur": "بنیادی ٹیکے لگوائیں؛ بیمار کتوں کو الگ رکھیں۔",
+      "care_en": "Keep warm, quiet and isolated from other dogs.",
+      "care_ur": "گرم، پرسکون اور دوسرے کتوں سے الگ رکھیں۔",
+      "vet_advice_en": "Immediately.",
+      "vet_advice_ur": "فوراً۔",
+      "animals": [
+        "dogs"
+      ],
+      "symptoms": [
+        "fever",
+        "nasal-discharge",
+        "cough",
+        "vomiting",
+        "twitching",
+        "seizures"
+      ]
+    },
+    {
+      "slug": "kennel-cough",
+      "name_en": "Kennel Cough",
+      "name_ur": "کینل کھانسی",
+      "urgent": 0,
+      "cause_en": "Bacteria and viruses spread in kennels and parks.",
+      "cause_ur": "کینل اور پارکوں میں پھیلنے والے بیکٹیریا اور وائرس۔",
+      "prevention_en": "Bordetella vaccine; avoid crowded dog areas.",
+      "prevention_ur": "بورڈیٹیلا ٹیکہ لگوائیں؛ بھیڑ والی جگہوں سے بچائیں۔",
+      "care_en": "Rest, use a harness instead of a collar, keep air humid.",
+      "care_ur": "آرام کرائیں، گلے میں پٹے کے بجائے ہارنس استعمال کریں، ہوا میں نمی رکھیں۔",
+      "vet_advice_en": "If it lasts over a week or breathing is hard.",
+      "vet_advice_ur": "ایک ہفتے سے زیادہ رہے یا سانس لینے میں دقت ہو تو۔",
+      "animals": [
+        "dogs"
+      ],
+      "symptoms": [
+        "dry-hacking-cough",
+        "sneezing",
+        "nasal-discharge",
+        "mild-fever"
+      ]
+    },
+    {
+      "slug": "ticks-tick-fever",
+      "name_en": "Ticks & Tick Fever",
+      "name_ur": "چیچڑ اور چیچڑ بخار",
+      "urgent": 0,
+      "cause_en": "Tick bites transmit blood parasites.",
+      "cause_ur": "چیچڑ کے کاٹنے سے خون کے طفیلیے منتقل ہوتے ہیں۔",
+      "prevention_en": "Regular tick control and checks after grazing or walks.",
+      "prevention_ur": "باقاعدہ چیچڑ کنٹرول کریں اور چرائی یا سیر کے بعد جانور کو چیک کریں۔",
+      "care_en": "Remove ticks with fine tweezers; don’t crush them.",
+      "care_ur": "چیچڑ کو باریک چمٹی سے نکالیں، کچلیں نہیں۔",
+      "vet_advice_en": "If fever, weakness or pale gums appear.",
+      "vet_advice_ur": "بخار، کمزوری یا مسوڑھے زرد ہونے پر۔",
+      "animals": [
+        "dogs",
+        "cattle",
+        "horses",
+        "goats-and-sheep"
+      ],
+      "symptoms": [
+        "fever",
+        "pale-gums",
+        "lethargy",
+        "loss-of-appetite",
+        "swollen-joints"
+      ]
+    },
+    {
+      "slug": "rabies",
+      "name_en": "Rabies",
+      "name_ur": "ریبیز (باؤلا پن)",
+      "urgent": 1,
+      "cause_en": "Virus passed through bites or scratches from infected animals, most often dogs; it can infect people.",
+      "cause_ur": "متاثرہ جانوروں، خاص طور پر کتوں، کے کاٹنے یا خراش سے پھیلنے والا وائرس؛ انسانوں کو بھی لگ سکتا ہے۔",
+      "prevention_en": "Routine vaccination; avoid stray animals.",
+      "prevention_ur": "باقاعدہ ٹیکے لگوائیں؛ آوارہ جانوروں سے بچیں۔",
+      "care_en": "Do not handle the animal. Wash any bite or scratch with soap and running water for at least 15 minutes, then go to a hospital for rabies vaccination. Do not apply chili powder, herbs or other irritants.",
+      "care_ur": "جانور کو ہاتھ نہ لگائیں۔ کاٹنے یا خراش کی جگہ کو صابن اور بہتے پانی سے کم از کم 15 منٹ دھوئیں، پھر ریبیز کی ویکسین کے لیے ہسپتال جائیں۔ مرچ، جڑی بوٹیاں یا کوئی تیز چیز زخم پر نہ لگائیں۔",
+      "vet_advice_en": "Immediately. Once symptoms appear rabies is almost always fatal, so any bite needs urgent medical care.",
+      "vet_advice_ur": "فوراً۔ علامات ظاہر ہونے کے بعد ریبیز تقریباً ہمیشہ جان لیوا ہوتا ہے، اس لیے ہر کاٹنے پر فوراً طبی امداد لیں۔",
+      "animals": [
+        "dogs",
+        "cats",
+        "cattle",
+        "horses",
+        "goats-and-sheep"
+      ],
+      "symptoms": [
+        "aggression",
+        "excess-drooling",
+        "fear-of-water",
+        "paralysis",
+        "behavior-change"
+      ]
+    },
+    {
+      "slug": "feline-upper-respiratory-infection",
+      "name_en": "Feline Upper Respiratory Infection",
+      "name_ur": "بلیوں کا اوپری سانس کا انفیکشن",
+      "urgent": 0,
+      "cause_en": "Feline herpesvirus and calicivirus.",
+      "cause_ur": "بلیوں کے ہرپیس وائرس اور کیلیسی وائرس۔",
+      "prevention_en": "Core vaccines; reduce stress.",
+      "prevention_ur": "بنیادی ٹیکے لگوائیں؛ دباؤ اور گھبراہٹ کم کریں۔",
+      "care_en": "Warm food to encourage eating; gently wipe eyes and nose.",
+      "care_ur": "کھانا ہلکا گرم کر کے دیں، آنکھیں اور ناک نرمی سے صاف کریں۔",
+      "vet_advice_en": "If not eating, breathing is labored, or signs last over 5 days.",
+      "vet_advice_ur": "کھانا چھوڑ دے، سانس مشکل ہو یا 5 دن سے زیادہ رہے تو۔",
+      "animals": [
+        "cats"
+      ],
+      "symptoms": [
+        "sneezing",
+        "watery-eyes",
+        "nasal-discharge",
+        "loss-of-appetite",
+        "fever"
+      ]
+    },
+    {
+      "slug": "feline-panleukopenia",
+      "name_en": "Feline Panleukopenia",
+      "name_ur": "بلیوں کا پین لیوکوپینیا",
+      "urgent": 1,
+      "cause_en": "Highly contagious virus, especially deadly in kittens.",
+      "cause_ur": "انتہائی متعدی وائرس، خاص طور پر بلی کے بچوں کے لیے جان لیوا۔",
+      "prevention_en": "Kitten vaccine series.",
+      "prevention_ur": "بلی کے بچوں کو ٹیکوں کا کورس لگوائیں۔",
+      "care_en": "Isolate and keep warm while heading to the vet.",
+      "care_ur": "الگ رکھیں اور ڈاکٹر کے پاس جاتے ہوئے گرم رکھیں۔",
+      "vet_advice_en": "Immediately.",
+      "vet_advice_ur": "فوراً۔",
+      "animals": [
+        "cats"
+      ],
+      "symptoms": [
+        "vomiting",
+        "diarrhea",
+        "lethargy",
+        "fever",
+        "loss-of-appetite"
+      ]
+    },
+    {
+      "slug": "feline-urinary-blockage",
+      "name_en": "Feline Urinary Blockage",
+      "name_ur": "بلی میں پیشاب کی رکاوٹ",
+      "urgent": 1,
+      "cause_en": "Protein plugs, crystals or stones blocking the urethra. Male cats are most at risk.",
+      "cause_ur": "پیشاب کی نالی میں پروٹین کے پلگ، قلمیں یا پتھری کا پھنس جانا۔ نر بلیاں سب سے زیادہ خطرے میں ہیں۔",
+      "prevention_en": "Plenty of water, wet food, low-stress home.",
+      "prevention_ur": "وافر پانی، گیلی خوراک اور پرسکون ماحول۔",
+      "care_en": "Nothing at home; a blocked cat is an emergency.",
+      "care_ur": "گھر پر کچھ نہیں؛ پیشاب بند ہونا ہنگامی حالت ہے۔",
+      "vet_advice_en": "Immediately. Contact a vet at once if a cat strains, passes little or no urine, or cries in the litter box.",
+      "vet_advice_ur": "فوراً۔ اگر بلی زور لگائے، پیشاب کم یا بالکل نہ آئے، یا لٹر باکس میں چیخے تو فوراً ڈاکٹر سے رابطہ کریں۔",
+      "animals": [
+        "cats"
+      ],
+      "symptoms": [
+        "straining-to-urinate",
+        "frequent-litter-box-visits",
+        "blood-in-urine",
+        "crying-while-urinating",
+        "vomiting"
+      ]
+    },
+    {
+      "slug": "fleas-skin-mites",
+      "name_en": "Fleas & Skin Mites",
+      "name_ur": "پسو اور جلدی جوئیں",
+      "urgent": 0,
+      "cause_en": "Parasites spread by contact and environment.",
+      "cause_ur": "میل جول اور ماحول سے پھیلنے والے طفیلیے۔",
+      "prevention_en": "Regular parasite control and clean bedding.",
+      "prevention_ur": "باقاعدہ طفیلیوں کا کنٹرول اور صاف بستر۔",
+      "care_en": "Wash bedding; keep the animal from scratching.",
+      "care_ur": "بستر دھوئیں اور جانور کو کھجانے سے روکیں۔",
+      "vet_advice_en": "Within a few days for correct treatment.",
+      "vet_advice_ur": "چند دنوں میں درست علاج کے لیے۔",
+      "animals": [
+        "dogs",
+        "cats",
+        "rabbits"
+      ],
+      "symptoms": [
+        "scratching",
+        "hair-loss",
+        "red-skin",
+        "head-shaking",
+        "dark-ear-debris"
+      ]
+    },
+    {
+      "slug": "avian-respiratory-infection",
+      "name_en": "Avian Respiratory Infection",
+      "name_ur": "پرندوں میں سانس کا انفیکشن",
+      "urgent": 1,
+      "cause_en": "Bacteria, fungi or viruses; dust and poor ventilation.",
+      "cause_ur": "بیکٹیریا، پھپھوندی یا وائرس؛ گرد اور ہوا کی کمی۔",
+      "prevention_en": "Clean cages, good airflow, quarantine new birds.",
+      "prevention_ur": "پنجرے صاف رکھیں، ہوا کا اچھا انتظام کریں، نئے پرندوں کو الگ رکھیں۔",
+      "care_en": "Keep warm and quiet, away from smoke and drafts.",
+      "care_ur": "گرم اور پرسکون جگہ پر رکھیں، دھوئیں اور ہوا کے جھونکوں سے دور۔",
+      "vet_advice_en": "Same day; birds hide illness.",
+      "vet_advice_ur": "اسی دن؛ پرندے بیماری چھپاتے ہیں۔",
+      "animals": [
+        "birds"
+      ],
+      "symptoms": [
+        "tail-bobbing",
+        "wheezing",
+        "fluffed-feathers",
+        "nasal-discharge",
+        "loss-of-appetite"
+      ]
+    },
+    {
+      "slug": "psittacosis",
+      "name_en": "Psittacosis",
+      "name_ur": "سِٹاکوسس (طوطا بخار)",
+      "urgent": 0,
+      "cause_en": "Bacterial infection that can spread to people.",
+      "cause_ur": "بیکٹیریا کا انفیکشن جو انسانوں میں بھی پھیل سکتا ہے۔",
+      "prevention_en": "Quarantine new birds; clean cages with gloves.",
+      "prevention_ur": "نئے پرندوں کو الگ رکھیں؛ پنجرے دستانوں کے ساتھ صاف کریں۔",
+      "care_en": "Isolate the bird; wash hands thoroughly.",
+      "care_ur": "پرندے کو الگ کریں اور ہاتھ اچھی طرح دھوئیں۔",
+      "vet_advice_en": "Same day.",
+      "vet_advice_ur": "اسی دن۔",
+      "animals": [
+        "birds"
+      ],
+      "symptoms": [
+        "lethargy",
+        "green-droppings",
+        "eye-discharge",
+        "fluffed-feathers",
+        "loss-of-appetite"
+      ]
+    },
+    {
+      "slug": "newcastle-disease",
+      "name_en": "Newcastle Disease",
+      "name_ur": "رانی کھیت (نیوکاسل)",
+      "urgent": 1,
+      "cause_en": "Highly contagious virus of birds, spread by contact with infected birds, droppings and contaminated equipment. It can cause mild eye irritation in people.",
+      "cause_ur": "پرندوں کا انتہائی متعدی وائرس جو متاثرہ پرندوں، فضلے اور آلودہ سامان سے پھیلتا ہے۔ انسانوں میں آنکھ کی ہلکی جلن پیدا کر سکتا ہے۔",
+      "prevention_en": "Vaccination (it reduces but does not fully prevent infection), strict biosecurity, no mixing of birds from different sources, and clean, dry sheds.",
+      "prevention_ur": "ٹیکے (یہ خطرہ کم کرتے ہیں مگر انفیکشن کو مکمل نہیں روکتے)، سخت حفاظتی انتظامات، مختلف جگہوں کے پرندوں کو ملانے سے پرہیز، اور صاف خشک باڑے۔",
+      "care_en": "Isolate sick birds immediately.",
+      "care_ur": "بیمار پرندوں کو فوراً الگ کریں۔",
+      "vet_advice_en": "Immediately; report outbreaks to livestock authorities.",
+      "vet_advice_ur": "فوراً؛ وبا کی اطلاع مقامی لائیو سٹاک حکام کو دیں۔",
+      "animals": [
+        "birds",
+        "other-farm-animals"
+      ],
+      "symptoms": [
+        "twisted-neck",
+        "green-diarrhea",
+        "wheezing",
+        "sudden-death",
+        "drop-in-egg-production"
+      ]
+    },
+    {
+      "slug": "foot-and-mouth-disease",
+      "name_en": "Foot-and-Mouth Disease",
+      "name_ur": "منہ اور کھر کی بیماری",
+      "urgent": 1,
+      "cause_en": "Highly contagious virus affecting cattle, buffalo, sheep, goats, pigs and other cloven-hoofed animals.",
+      "cause_ur": "انتہائی متعدی وائرس جو گائے، بھینس، بھیڑ، بکری، خنزیر اور دوسرے دو کھروں والے جانوروں کو متاثر کرتا ہے۔",
+      "prevention_en": "Vaccination as directed by the livestock authorities, control of animal movement, and cleaning and disinfection.",
+      "prevention_ur": "مقامی لائیو سٹاک حکام کی ہدایات کے مطابق ٹیکے، جانوروں کی نقل و حرکت پر کنٹرول، اور صفائی اور جراثیم کشی۔",
+      "care_en": "Separate sick animals from the herd right away and limit the movement of animals, people and vehicles. Offer soft feed and clean water, because sore mouths and feet make eating hard. Call the vet.",
+      "care_ur": "بیمار جانوروں کو فوراً ریوڑ سے الگ کریں اور جانوروں، لوگوں اور گاڑیوں کی آمد و رفت محدود کریں۔ نرم چارہ اور صاف پانی دیں کیونکہ منہ اور پاؤں کے زخم کھانا مشکل بناتے ہیں۔ ڈاکٹر کو بلائیں۔",
+      "vet_advice_en": "Immediately. FMD is a notifiable disease, so report suspected cases to the local livestock authorities.",
+      "vet_advice_ur": "فوراً۔ منہ اور کھر کی بیماری قابلِ اطلاع بیماری ہے، اس لیے مشتبہ کیس کی اطلاع مقامی لائیو سٹاک حکام کو دیں۔",
+      "animals": [
+        "cattle",
+        "goats-and-sheep",
+        "other-farm-animals"
+      ],
+      "symptoms": [
+        "fever",
+        "mouth-blisters",
+        "excess-drooling",
+        "lameness",
+        "reduced-milk"
+      ]
+    },
+    {
+      "slug": "lumpy-skin-disease",
+      "name_en": "Lumpy Skin Disease",
+      "name_ur": "گانٹھ دار جلد کی بیماری",
+      "urgent": 0,
+      "cause_en": "Virus spread mainly by biting flies, mosquitoes and ticks. It affects cattle and water buffalo.",
+      "cause_ur": "وائرس جو زیادہ تر کاٹنے والی مکھیوں، مچھروں اور چیچڑوں سے پھیلتا ہے۔ یہ گائے اور بھینس کو متاثر کرتا ہے۔",
+      "prevention_en": "Vaccination, control of flies and other biting insects, limits on animal movement, and cleaning and disinfection.",
+      "prevention_ur": "ٹیکے، مکھیوں اور کاٹنے والے کیڑوں پر قابو، جانوروں کی نقل و حرکت پر پابندی، اور صفائی اور جراثیم کشی۔",
+      "care_en": "Separate the animal from the herd, keep it in shade with clean water, and control flies. There is no specific cure; treatment is supportive and should be guided by a vet.",
+      "care_ur": "جانور کو ریوڑ سے الگ کریں، سائے میں صاف پانی کے ساتھ رکھیں اور مکھیوں پر قابو رکھیں۔ اس کا کوئی مخصوص علاج نہیں؛ علاج معاون ہوتا ہے اور ڈاکٹر کی رہنمائی میں ہونا چاہیے۔",
+      "vet_advice_en": "Same day. It is a notifiable disease, so tell the local livestock authorities.",
+      "vet_advice_ur": "اسی دن۔ یہ قابلِ اطلاع بیماری ہے، اس لیے مقامی لائیو سٹاک حکام کو بتائیں۔",
+      "animals": [
+        "cattle",
+        "other-farm-animals"
+      ],
+      "symptoms": [
+        "skin-nodules",
+        "fever",
+        "swollen-lymph-nodes",
+        "reduced-milk",
+        "nasal-discharge"
+      ]
+    },
+    {
+      "slug": "mastitis",
+      "name_en": "Mastitis",
+      "name_ur": "تھنوں کی سوزش (ماسٹائٹس)",
+      "urgent": 0,
+      "cause_en": "Bacterial udder infection from poor hygiene or injury.",
+      "cause_ur": "گندگی یا چوٹ کی وجہ سے تھن کا بیکٹیریائی انفیکشن۔",
+      "prevention_en": "Clean milking, dry bedding, teat dipping.",
+      "prevention_ur": "صاف دودھ دوہنا، خشک بستر اور تھنوں کو جراثیم کش محلول میں ڈبونا۔",
+      "care_en": "Frequent gentle milking out; clean bedding.",
+      "care_ur": "تھن بار بار نرمی سے خالی کریں اور بستر صاف رکھیں۔",
+      "vet_advice_en": "Same day; antibiotics must be vet-prescribed.",
+      "vet_advice_ur": "اسی دن؛ اینٹی بائیوٹک صرف ڈاکٹر کی تجویز سے۔",
+      "animals": [
+        "cattle",
+        "goats-and-sheep",
+        "other-farm-animals"
+      ],
+      "symptoms": [
+        "swollen-udder",
+        "clotted-milk",
+        "reduced-milk",
+        "fever",
+        "pain-on-milking"
+      ]
+    },
+    {
+      "slug": "bloat",
+      "name_en": "Bloat",
+      "name_ur": "پیٹ پھولنا (ٹمپنی)",
+      "urgent": 1,
+      "cause_en": "Gas trapped in the stomach after lush feed or sudden diet change.",
+      "cause_ur": "ہرے چارے یا خوراک میں اچانک تبدیلی کے بعد معدے میں گیس کا جمع ہونا۔",
+      "prevention_en": "Gradual feed changes; avoid wet legume pasture.",
+      "prevention_ur": "خوراک آہستہ آہستہ بدلیں؛ گیلی پھلی دار چراگاہ سے بچائیں۔",
+      "care_en": "Keep the animal standing and gently moving.",
+      "care_ur": "جانور کو کھڑا رکھیں اور آہستہ چلائیں۔",
+      "vet_advice_en": "Immediately; it can kill within hours.",
+      "vet_advice_ur": "فوراً؛ چند گھنٹوں میں جان جا سکتی ہے۔",
+      "animals": [
+        "cattle",
+        "goats-and-sheep"
+      ],
+      "symptoms": [
+        "swollen-left-abdomen",
+        "restlessness",
+        "difficulty-breathing",
+        "kicking-at-belly",
+        "excess-drooling"
+      ]
+    },
+    {
+      "slug": "peste-des-petits-ruminants-ppr",
+      "name_en": "Peste des Petits Ruminants (PPR)",
+      "name_ur": "پی پی آر (بھیڑ بکریوں کا طاعون)",
+      "urgent": 1,
+      "cause_en": "Highly contagious virus of goats and sheep.",
+      "cause_ur": "بکریوں اور بھیڑوں کا انتہائی متعدی وائرس۔",
+      "prevention_en": "Vaccination; isolate new animals.",
+      "prevention_ur": "ٹیکے لگوائیں؛ نئے جانوروں کو الگ رکھیں۔",
+      "care_en": "Isolate, provide water and shade.",
+      "care_ur": "الگ رکھیں، پانی اور سایہ دیں۔",
+      "vet_advice_en": "Immediately; report to authorities.",
+      "vet_advice_ur": "فوراً؛ حکام کو اطلاع دیں۔",
+      "animals": [
+        "goats-and-sheep"
+      ],
+      "symptoms": [
+        "fever",
+        "nasal-discharge",
+        "mouth-sores",
+        "diarrhea",
+        "cough"
+      ]
+    },
+    {
+      "slug": "enterotoxemia",
+      "name_en": "Enterotoxemia",
+      "name_ur": "اینٹروٹاکسیمیا (آنتوں کا زہریلا مرض)",
+      "urgent": 1,
+      "cause_en": "Toxins from gut bacteria after sudden rich feeding.",
+      "cause_ur": "اچانک زیادہ خوراک کھانے کے بعد آنتوں کے بیکٹیریا کے زہریلے مادے۔",
+      "prevention_en": "Vaccination; gradual feed changes.",
+      "prevention_ur": "ٹیکے لگوائیں؛ خوراک آہستہ آہستہ بدلیں۔",
+      "care_en": "None at home; move the animal gently and call the vet.",
+      "care_ur": "گھر پر کچھ نہیں؛ جانور کو آہستہ منتقل کریں اور ڈاکٹر کو بلائیں۔",
+      "vet_advice_en": "Immediately.",
+      "vet_advice_ur": "فوراً۔",
+      "animals": [
+        "goats-and-sheep",
+        "cattle"
+      ],
+      "symptoms": [
+        "sudden-death",
+        "bloat",
+        "diarrhea",
+        "convulsions",
+        "abdominal-pain"
+      ]
+    },
+    {
+      "slug": "equine-colic",
+      "name_en": "Equine Colic",
+      "name_ur": "گھوڑوں میں کولک (پیٹ درد)",
+      "urgent": 1,
+      "cause_en": "Abdominal pain from gas, a blockage by dried feed or sand, or a twisted gut.",
+      "cause_ur": "گیس، سوکھے چارے یا ریت سے رکاوٹ، یا آنت کے مڑ جانے سے پیٹ کا درد۔",
+      "prevention_en": "Steady feeding, constant fresh water, gradual feed changes and regular deworming as your vet advises.",
+      "prevention_ur": "باقاعدہ خوراک، ہر وقت تازہ پانی، خوراک میں آہستہ آہستہ تبدیلی اور ڈاکٹر کے مشورے سے باقاعدہ کیڑے مار دوا۔",
+      "care_en": "Remove feed and call the vet right away. If it is safe and the horse is calm, walk it gently, and stop if it seems worse. Do not give painkillers unless the vet tells you to.",
+      "care_ur": "چارہ ہٹا دیں اور فوراً ڈاکٹر کو بلائیں۔ اگر محفوظ ہو اور گھوڑا پرسکون ہو تو اسے آہستہ چلائیں، اور اگر حالت بگڑے تو روک دیں۔ ڈاکٹر کے کہے بغیر درد کی دوا نہ دیں۔",
+      "vet_advice_en": "Immediately, at the first signs. Some causes start mild and get worse very quickly.",
+      "vet_advice_ur": "فوراً، پہلی علامات پر۔ کچھ وجوہات ہلکی شروع ہو کر بہت جلد بگڑ جاتی ہیں۔",
+      "animals": [
+        "horses"
+      ],
+      "symptoms": [
+        "pawing",
+        "rolling",
+        "looking-at-flank",
+        "loss-of-appetite",
+        "sweating"
+      ]
+    },
+    {
+      "slug": "strangles",
+      "name_en": "Strangles",
+      "name_ur": "اسٹرینگلز",
+      "urgent": 0,
+      "cause_en": "Contagious bacterial infection.",
+      "cause_ur": "متعدی بیکٹیریائی انفیکشن۔",
+      "prevention_en": "Quarantine newcomers; disinfect equipment.",
+      "prevention_ur": "نئے آنے والوں کو الگ رکھیں؛ آلات کو جراثیم سے پاک کریں۔",
+      "care_en": "Isolate the horse; use separate buckets and tools.",
+      "care_ur": "گھوڑے کو الگ رکھیں؛ برتن اور اوزار الگ استعمال کریں۔",
+      "vet_advice_en": "Same day.",
+      "vet_advice_ur": "اسی دن۔",
+      "animals": [
+        "horses",
+        "other-farm-animals"
+      ],
+      "symptoms": [
+        "fever",
+        "nasal-discharge",
+        "swollen-jaw-glands",
+        "cough",
+        "difficulty-swallowing"
+      ]
+    },
+    {
+      "slug": "laminitis",
+      "name_en": "Laminitis",
+      "name_ur": "کھر کی سوزش (لیمینائٹس)",
+      "urgent": 1,
+      "cause_en": "Hoof inflammation from rich feed, obesity or illness.",
+      "cause_ur": "زیادہ خوراک، موٹاپے یا بیماری کی وجہ سے کھر کی سوزش۔",
+      "prevention_en": "Weight control, limited lush pasture.",
+      "prevention_ur": "وزن قابو میں رکھیں اور ہری گھاس محدود دیں۔",
+      "care_en": "Rest on soft ground; no forced walking.",
+      "care_ur": "نرم زمین پر آرام کرائیں؛ زبردستی نہ چلائیں۔",
+      "vet_advice_en": "Immediately.",
+      "vet_advice_ur": "فوراً۔",
+      "animals": [
+        "horses",
+        "other-farm-animals"
+      ],
+      "symptoms": [
+        "reluctance-to-walk",
+        "heat-in-hooves",
+        "leaning-back",
+        "shifting-weight",
+        "bounding-pulse"
+      ]
+    },
+    {
+      "slug": "gastrointestinal-stasis",
+      "name_en": "Gastrointestinal Stasis",
+      "name_ur": "خرگوش میں آنتوں کی سستی",
+      "urgent": 1,
+      "cause_en": "Low-fiber diet, stress or pain slows the gut.",
+      "cause_ur": "کم ریشے والی خوراک، دباؤ یا درد سے آنتوں کی حرکت سست ہو جاتی ہے۔",
+      "prevention_en": "Unlimited grass hay, fresh water, daily exercise and a low-stress home.",
+      "prevention_ur": "ہر وقت وافر خشک گھاس، تازہ پانی، روزانہ ورزش اور پرسکون ماحول۔",
+      "care_en": "Contact a vet right away and keep the rabbit calm in a quiet place until you get there. Do not give human medicines.",
+      "care_ur": "فوراً ڈاکٹر سے رابطہ کریں اور وہاں پہنچنے تک خرگوش کو پرسکون اور خاموش جگہ پر رکھیں۔ انسانوں کی دوائیں نہ دیں۔",
+      "vet_advice_en": "Immediately. Call a vet if a rabbit eats nothing or passes no droppings for about 6 to 12 hours.",
+      "vet_advice_ur": "فوراً۔ اگر خرگوش تقریباً 6 سے 12 گھنٹے کچھ نہ کھائے یا مینگنیاں نہ کرے تو ڈاکٹر کو بلائیں۔",
+      "animals": [
+        "rabbits"
+      ],
+      "symptoms": [
+        "small-or-no-droppings",
+        "loss-of-appetite",
+        "bloated-belly",
+        "hunched-posture",
+        "lethargy"
+      ]
+    },
+    {
+      "slug": "snuffles-pasteurellosis",
+      "name_en": "Snuffles (Pasteurellosis)",
+      "name_ur": "خرگوش کا نزلہ (پاسچریلوسس)",
+      "urgent": 0,
+      "cause_en": "Bacterial respiratory infection.",
+      "cause_ur": "بیکٹیریا سے سانس کا انفیکشن۔",
+      "prevention_en": "Clean housing, good airflow, low stress.",
+      "prevention_ur": "صاف رہائش، ہوا کا اچھا انتظام اور کم دباؤ۔",
+      "care_en": "Wipe nose gently; keep in a clean, draft-free space.",
+      "care_ur": "ناک نرمی سے صاف کریں؛ صاف اور ہوا سے محفوظ جگہ رکھیں۔",
+      "vet_advice_en": "Within 24 hours.",
+      "vet_advice_ur": "24 گھنٹوں کے اندر۔",
+      "animals": [
+        "rabbits"
+      ],
+      "symptoms": [
+        "sneezing",
+        "nasal-discharge",
+        "watery-eyes",
+        "head-tilt",
+        "breathing-noise"
+      ]
+    },
+    {
+      "slug": "coccidiosis",
+      "name_en": "Coccidiosis",
+      "name_ur": "کوکسیڈیوسس",
+      "urgent": 0,
+      "cause_en": "Intestinal parasites in wet, dirty housing.",
+      "cause_ur": "گیلی اور گندی رہائش میں آنتوں کے طفیلیے۔",
+      "prevention_en": "Dry, clean pens; avoid overcrowding.",
+      "prevention_ur": "خشک اور صاف باڑہ رکھیں؛ بھیڑ سے بچائیں۔",
+      "care_en": "Isolate, keep clean and hydrated.",
+      "care_ur": "الگ رکھیں، صفائی اور پانی کا خیال رکھیں۔",
+      "vet_advice_en": "Same day; treatment must be vet-prescribed.",
+      "vet_advice_ur": "اسی دن؛ علاج صرف ڈاکٹر کی تجویز سے۔",
+      "animals": [
+        "rabbits",
+        "goats-and-sheep",
+        "birds",
+        "other-farm-animals"
+      ],
+      "symptoms": [
+        "diarrhea",
+        "weight-loss",
+        "bloody-stool",
+        "poor-growth",
+        "lethargy"
+      ]
+    },
+    {
+      "slug": "swine-erysipelas",
+      "name_en": "Swine Erysipelas",
+      "name_ur": "خنزیر کا ایریسیپلس",
+      "urgent": 0,
+      "cause_en": "Bacterial infection in pigs.",
+      "cause_ur": "خنزیروں میں بیکٹیریا کا انفیکشن۔",
+      "prevention_en": "Vaccination; clean pens.",
+      "prevention_ur": "ٹیکے لگوائیں اور باڑہ صاف رکھیں۔",
+      "care_en": "Isolate and provide shade and water.",
+      "care_ur": "الگ رکھیں، سایہ اور پانی دیں۔",
+      "vet_advice_en": "Same day.",
+      "vet_advice_ur": "اسی دن۔",
+      "animals": [
+        "other-farm-animals"
+      ],
+      "symptoms": [
+        "fever",
+        "diamond-shaped-skin-patches",
+        "lameness",
+        "loss-of-appetite"
+      ]
+    },
+    {
+      "slug": "surra-trypanosomiasis",
+      "name_en": "Surra (Trypanosomiasis)",
+      "name_ur": "سرّہ (ٹرپانوسومیاسس)",
+      "urgent": 0,
+      "cause_en": "Blood parasite spread by biting flies; common in camels, buffalo and horses.",
+      "cause_ur": "مکھیوں کے کاٹنے سے پھیلنے والا خون کا طفیلیہ؛ اونٹ، بھینس اور گھوڑوں میں عام۔",
+      "prevention_en": "Fly control and clean stabling.",
+      "prevention_ur": "مکھیوں پر قابو اور صاف ستھرا اصطبل۔",
+      "care_en": "Provide shade and water; reduce work.",
+      "care_ur": "سایہ اور پانی دیں، کام کم کریں۔",
+      "vet_advice_en": "Same day.",
+      "vet_advice_ur": "اسی دن۔",
+      "animals": [
+        "other-farm-animals",
+        "horses"
+      ],
+      "symptoms": [
+        "fever",
+        "weight-loss",
+        "anemia",
+        "weakness",
+        "swollen-limbs"
+      ]
+    }
+  ],
+  "ui_strings": [
+    {
+      "string_key": "Dogs",
+      "lang": "ur",
+      "value": "کتے",
+      "kind": "label"
+    },
+    {
+      "string_key": "Cats",
+      "lang": "ur",
+      "value": "بلیاں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Birds",
+      "lang": "ur",
+      "value": "پرندے",
+      "kind": "label"
+    },
+    {
+      "string_key": "Cattle",
+      "lang": "ur",
+      "value": "مویشی (گائے بھینس)",
+      "kind": "label"
+    },
+    {
+      "string_key": "Goats and sheep",
+      "lang": "ur",
+      "value": "بکریاں اور بھیڑیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Horses",
+      "lang": "ur",
+      "value": "گھوڑے",
+      "kind": "label"
+    },
+    {
+      "string_key": "Rabbits",
+      "lang": "ur",
+      "value": "خرگوش",
+      "kind": "label"
+    },
+    {
+      "string_key": "Other farm animals",
+      "lang": "ur",
+      "value": "دیگر فارمی جانور",
+      "kind": "label"
+    },
+    {
+      "string_key": "Home",
+      "lang": "ur",
+      "value": "ہوم",
+      "kind": "label"
+    },
+    {
+      "string_key": "Animals",
+      "lang": "ur",
+      "value": "جانور",
+      "kind": "label"
+    },
+    {
+      "string_key": "Diseases",
+      "lang": "ur",
+      "value": "بیماریاں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Symptom Guide",
+      "lang": "ur",
+      "value": "علامات گائیڈ",
+      "kind": "label"
+    },
+    {
+      "string_key": "Home Care",
+      "lang": "ur",
+      "value": "گھریلو دیکھ بھال",
+      "kind": "label"
+    },
+    {
+      "string_key": "Find a Vet",
+      "lang": "ur",
+      "value": "ڈاکٹر تلاش کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Contact",
+      "lang": "ur",
+      "value": "رابطہ",
+      "kind": "label"
+    },
+    {
+      "string_key": "Animal Health & Care Platform",
+      "lang": "ur",
+      "value": "جانوروں کی صحت اور دیکھ بھال کا پلیٹ فارم",
+      "kind": "label"
+    },
+    {
+      "string_key": "Healthy Animals,",
+      "lang": "ur",
+      "value": "صحت مند جانور،",
+      "kind": "label"
+    },
+    {
+      "string_key": "Happier Lives.",
+      "lang": "ur",
+      "value": "خوشحال زندگی۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Spot the early signs of disease, learn safe first-step care, and know exactly when to call a veterinarian.",
+      "lang": "ur",
+      "value": "بیماری کی ابتدائی علامات پہچانیں، محفوظ ابتدائی دیکھ بھال سیکھیں، اور جانیں کہ ڈاکٹر کو کب بلانا ہے۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Check symptoms",
+      "lang": "ur",
+      "value": "علامات چیک کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Browse diseases",
+      "lang": "ur",
+      "value": "بیماریاں دیکھیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Find a vet",
+      "lang": "ur",
+      "value": "ڈاکٹر تلاش کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Choose Your Animal",
+      "lang": "ur",
+      "value": "اپنا جانور منتخب کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Tap a category to see its diseases.",
+      "lang": "ur",
+      "value": "بیماریاں دیکھنے کے لیے کسی زمرے پر ٹیپ کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Disease Library",
+      "lang": "ur",
+      "value": "بیماریوں کی لائبریری",
+      "kind": "label"
+    },
+    {
+      "string_key": "Select an animal and what you’re seeing.",
+      "lang": "ur",
+      "value": "جانور منتخب کریں اور جو علامات نظر آ رہی ہیں وہ چنیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Information only, not a veterinary diagnosis. If your animal is in distress, contact a vet right away.",
+      "lang": "ur",
+      "value": "یہ صرف معلومات ہیں، ڈاکٹری تشخیص نہیں۔ اگر آپ کا جانور تکلیف میں ہے تو فوراً ڈاکٹر سے رابطہ کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Show possible conditions",
+      "lang": "ur",
+      "value": "ممکنہ بیماریاں دکھائیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Clear",
+      "lang": "ur",
+      "value": "صاف کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Home Care & Prevention",
+      "lang": "ur",
+      "value": "گھریلو دیکھ بھال اور احتیاط",
+      "kind": "label"
+    },
+    {
+      "string_key": "Safe, supportive care. No guesswork with medicines.",
+      "lang": "ur",
+      "value": "محفوظ اور مددگار دیکھ بھال۔ دوا کے بارے میں اندازے نہیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "First aid",
+      "lang": "ur",
+      "value": "ابتدائی طبی امداد",
+      "kind": "label"
+    },
+    {
+      "string_key": "Keep the animal calm, warm and quiet.",
+      "lang": "ur",
+      "value": "جانور کو پرسکون، گرم اور خاموش جگہ پر رکھیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Rinse minor wounds with clean water.",
+      "lang": "ur",
+      "value": "معمولی زخم صاف پانی سے دھوئیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Never give human medicines.",
+      "lang": "ur",
+      "value": "انسانوں کی دوائیں ہرگز نہ دیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Heavy bleeding, seizures, poisoning or breathing trouble: go to a vet now.",
+      "lang": "ur",
+      "value": "شدید خون بہنا، دورے، زہر خورانی یا سانس کی تکلیف: فوراً ڈاکٹر کے پاس جائیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Food & water",
+      "lang": "ur",
+      "value": "خوراک اور پانی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Always provide fresh, clean water.",
+      "lang": "ur",
+      "value": "ہمیشہ تازہ اور صاف پانی دیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Feed species-appropriate food.",
+      "lang": "ur",
+      "value": "جانور کی نوع کے مطابق خوراک دیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Change diets gradually.",
+      "lang": "ur",
+      "value": "خوراک آہستہ آہستہ تبدیل کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Call a vet if refusing food over a day.",
+      "lang": "ur",
+      "value": "اگر ایک دن سے زیادہ کھانا چھوڑ دے تو ڈاکٹر کو بلائیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Hygiene",
+      "lang": "ur",
+      "value": "صفائی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Clean bedding, sheds, cages and bowls often.",
+      "lang": "ur",
+      "value": "بستر، باڑے، پنجرے اور برتن اکثر صاف کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Isolate sick animals.",
+      "lang": "ur",
+      "value": "بیمار جانوروں کو الگ رکھیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Wash hands after handling them.",
+      "lang": "ur",
+      "value": "چھونے کے بعد ہاتھ دھوئیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Prevention",
+      "lang": "ur",
+      "value": "احتیاط",
+      "kind": "label"
+    },
+    {
+      "string_key": "Follow your vet’s vaccination schedule.",
+      "lang": "ur",
+      "value": "ڈاکٹر کے ٹیکوں کے شیڈول پر عمل کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Control ticks, fleas and flies.",
+      "lang": "ur",
+      "value": "چیچڑ، پسو اور مکھیوں پر قابو رکھیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Book regular check-ups.",
+      "lang": "ur",
+      "value": "باقاعدہ معائنہ کروائیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "PawCare never recommends unsupervised medication or unsafe home remedies. Drugs and doses must come from a licensed vet.",
+      "lang": "ur",
+      "value": "پاؤ کیئر کبھی بغیر نگرانی دوا یا غیر محفوظ گھریلو نسخے تجویز نہیں کرتا۔ دوائیں اور مقدار صرف لائسنس یافتہ ڈاکٹر سے لیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Find a Vet Near You",
+      "lang": "ur",
+      "value": "اپنے قریب ڈاکٹر تلاش کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Share your location to open a map of nearby clinics and animal hospitals.",
+      "lang": "ur",
+      "value": "قریبی کلینک اور جانوروں کے ہسپتال کا نقشہ کھولنے کے لیے اپنی لوکیشن شیئر کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "📍 Use my location",
+      "lang": "ur",
+      "value": "📍 میری لوکیشن استعمال کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Search without location",
+      "lang": "ur",
+      "value": "لوکیشن کے بغیر تلاش کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Your location is used only in your browser to build the map link; it isn’t stored.",
+      "lang": "ur",
+      "value": "آپ کی لوکیشن صرف آپ کے براؤزر میں نقشے کا لنک بنانے کے لیے استعمال ہوتی ہے، محفوظ نہیں کی جاتی۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Contact Us",
+      "lang": "ur",
+      "value": "ہم سے رابطہ کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Questions or feedback? We’d love to hear from you.",
+      "lang": "ur",
+      "value": "سوال یا رائے؟ ہمیں آپ کی بات سن کر خوشی ہوگی۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Send message",
+      "lang": "ur",
+      "value": "پیغام بھیجیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "PawCare · Educational information only. Always consult a licensed veterinarian.",
+      "lang": "ur",
+      "value": "پاؤ کیئر · صرف تعلیمی معلومات۔ ہمیشہ لائسنس یافتہ ڈاکٹر سے مشورہ کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Urgent",
+      "lang": "ur",
+      "value": "ہنگامی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Symptoms",
+      "lang": "ur",
+      "value": "علامات",
+      "kind": "label"
+    },
+    {
+      "string_key": "Prevention:",
+      "lang": "ur",
+      "value": "احتیاط:",
+      "kind": "label"
+    },
+    {
+      "string_key": "Initial care:",
+      "lang": "ur",
+      "value": "ابتدائی دیکھ بھال:",
+      "kind": "label"
+    },
+    {
+      "string_key": "See a vet:",
+      "lang": "ur",
+      "value": "ڈاکٹر کو کب دکھائیں:",
+      "kind": "label"
+    },
+    {
+      "string_key": "View details",
+      "lang": "ur",
+      "value": "تفصیل دیکھیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Hide details",
+      "lang": "ur",
+      "value": "تفصیل چھپائیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "All animals",
+      "lang": "ur",
+      "value": "تمام جانور",
+      "kind": "label"
+    },
+    {
+      "string_key": "Choose an animal…",
+      "lang": "ur",
+      "value": "جانور منتخب کریں…",
+      "kind": "label"
+    },
+    {
+      "string_key": "diseases",
+      "lang": "ur",
+      "value": "بیماریاں",
+      "kind": "label"
+    },
+    {
+      "string_key": "conditions",
+      "lang": "ur",
+      "value": "بیماریاں",
+      "kind": "label"
+    },
+    {
+      "string_key": "No matches found.",
+      "lang": "ur",
+      "value": "کوئی نتیجہ نہیں ملا۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Pick an animal and at least one symptom.",
+      "lang": "ur",
+      "value": "ایک جانور اور کم از کم ایک علامت منتخب کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Some matches can be emergencies. If unsure, contact a vet now.",
+      "lang": "ur",
+      "value": "کچھ ممکنہ بیماریاں ہنگامی ہو سکتی ہیں۔ شک ہو تو فوراً ڈاکٹر سے رابطہ کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "No close matches. If you’re worried, see a vet.",
+      "lang": "ur",
+      "value": "کوئی قریبی مماثلت نہیں ملی۔ فکر ہو تو ڈاکٹر کو دکھائیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Open Google Maps",
+      "lang": "ur",
+      "value": "گوگل میپس کھولیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Open OpenStreetMap",
+      "lang": "ur",
+      "value": "اوپن اسٹریٹ میپ کھولیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Check hours and call ahead in emergencies.",
+      "lang": "ur",
+      "value": "ہنگامی صورت میں اوقات چیک کریں اور پہلے فون کر لیں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Please enter your name, a valid email and a message.",
+      "lang": "ur",
+      "value": "براہ کرم اپنا نام، درست ای میل اور پیغام درج کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Thank you! Your message was sent.",
+      "lang": "ur",
+      "value": "شکریہ! آپ کا پیغام بھیج دیا گیا۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Saved on this device. Server sending wasn’t available; please try again later.",
+      "lang": "ur",
+      "value": "پیغام اس ڈیوائس پر محفوظ ہو گیا۔ سرور پر بھیجنا ممکن نہیں تھا، بعد میں دوبارہ کوشش کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Couldn’t send right now. Please try again.",
+      "lang": "ur",
+      "value": "ابھی بھیجا نہیں جا سکا۔ براہ کرم دوبارہ کوشش کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Location isn’t supported here. Use the search link instead.",
+      "lang": "ur",
+      "value": "اس براؤزر میں لوکیشن دستیاب نہیں۔ براہ کرم سرچ لنک استعمال کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Finding your location…",
+      "lang": "ur",
+      "value": "آپ کی لوکیشن تلاش کی جا رہی ہے…",
+      "kind": "label"
+    },
+    {
+      "string_key": "Location permission was denied or unavailable. Use the search link instead.",
+      "lang": "ur",
+      "value": "لوکیشن کی اجازت نہیں ملی۔ براہ کرم سرچ لنک استعمال کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Vomiting",
+      "lang": "ur",
+      "value": "قے",
+      "kind": "label"
+    },
+    {
+      "string_key": "Bloody diarrhea",
+      "lang": "ur",
+      "value": "خونی دست",
+      "kind": "label"
+    },
+    {
+      "string_key": "Lethargy",
+      "lang": "ur",
+      "value": "سستی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Loss of appetite",
+      "lang": "ur",
+      "value": "بھوک نہ لگنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Fever",
+      "lang": "ur",
+      "value": "بخار",
+      "kind": "label"
+    },
+    {
+      "string_key": "Nasal discharge",
+      "lang": "ur",
+      "value": "ناک سے رطوبت",
+      "kind": "label"
+    },
+    {
+      "string_key": "Cough",
+      "lang": "ur",
+      "value": "کھانسی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Twitching",
+      "lang": "ur",
+      "value": "پٹھوں کا پھڑکنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Seizures",
+      "lang": "ur",
+      "value": "دورے",
+      "kind": "label"
+    },
+    {
+      "string_key": "Dry hacking cough",
+      "lang": "ur",
+      "value": "خشک کھانسی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Sneezing",
+      "lang": "ur",
+      "value": "چھینکیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Mild fever",
+      "lang": "ur",
+      "value": "ہلکا بخار",
+      "kind": "label"
+    },
+    {
+      "string_key": "Pale gums",
+      "lang": "ur",
+      "value": "زرد مسوڑھے",
+      "kind": "label"
+    },
+    {
+      "string_key": "Swollen joints",
+      "lang": "ur",
+      "value": "جوڑوں کی سوجن",
+      "kind": "label"
+    },
+    {
+      "string_key": "Aggression",
+      "lang": "ur",
+      "value": "جارحیت",
+      "kind": "label"
+    },
+    {
+      "string_key": "Excess drooling",
+      "lang": "ur",
+      "value": "زیادہ رال ٹپکنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Fear of water",
+      "lang": "ur",
+      "value": "پانی سے ڈر",
+      "kind": "label"
+    },
+    {
+      "string_key": "Paralysis",
+      "lang": "ur",
+      "value": "فالج",
+      "kind": "label"
+    },
+    {
+      "string_key": "Behavior change",
+      "lang": "ur",
+      "value": "رویے میں تبدیلی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Watery eyes",
+      "lang": "ur",
+      "value": "آنکھوں سے پانی بہنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Diarrhea",
+      "lang": "ur",
+      "value": "دست",
+      "kind": "label"
+    },
+    {
+      "string_key": "Straining to urinate",
+      "lang": "ur",
+      "value": "پیشاب کے لیے زور لگانا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Frequent litter box visits",
+      "lang": "ur",
+      "value": "بار بار لٹر باکس جانا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Blood in urine",
+      "lang": "ur",
+      "value": "پیشاب میں خون",
+      "kind": "label"
+    },
+    {
+      "string_key": "Crying while urinating",
+      "lang": "ur",
+      "value": "پیشاب کے دوران چیخنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Scratching",
+      "lang": "ur",
+      "value": "کھجانا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Hair loss",
+      "lang": "ur",
+      "value": "بال جھڑنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Red skin",
+      "lang": "ur",
+      "value": "جلد کی سرخی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Head shaking",
+      "lang": "ur",
+      "value": "سر ہلانا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Dark ear debris",
+      "lang": "ur",
+      "value": "کان میں کالا میل",
+      "kind": "label"
+    },
+    {
+      "string_key": "Tail bobbing",
+      "lang": "ur",
+      "value": "سانس کے ساتھ دم ہلنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Wheezing",
+      "lang": "ur",
+      "value": "سانس میں سیٹی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Fluffed feathers",
+      "lang": "ur",
+      "value": "پر پھلانا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Green droppings",
+      "lang": "ur",
+      "value": "سبز بیٹ",
+      "kind": "label"
+    },
+    {
+      "string_key": "Eye discharge",
+      "lang": "ur",
+      "value": "آنکھ سے رطوبت",
+      "kind": "label"
+    },
+    {
+      "string_key": "Twisted neck",
+      "lang": "ur",
+      "value": "گردن مڑ جانا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Green diarrhea",
+      "lang": "ur",
+      "value": "سبز دست",
+      "kind": "label"
+    },
+    {
+      "string_key": "Sudden death",
+      "lang": "ur",
+      "value": "اچانک موت",
+      "kind": "label"
+    },
+    {
+      "string_key": "Drop in egg production",
+      "lang": "ur",
+      "value": "انڈوں میں کمی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Mouth blisters",
+      "lang": "ur",
+      "value": "منہ میں چھالے",
+      "kind": "label"
+    },
+    {
+      "string_key": "Lameness",
+      "lang": "ur",
+      "value": "لنگڑاہٹ",
+      "kind": "label"
+    },
+    {
+      "string_key": "Reduced milk",
+      "lang": "ur",
+      "value": "دودھ میں کمی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Skin nodules",
+      "lang": "ur",
+      "value": "جلد پر گانٹھیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Swollen lymph nodes",
+      "lang": "ur",
+      "value": "غدودوں کی سوجن",
+      "kind": "label"
+    },
+    {
+      "string_key": "Swollen udder",
+      "lang": "ur",
+      "value": "تھن کی سوجن",
+      "kind": "label"
+    },
+    {
+      "string_key": "Clotted milk",
+      "lang": "ur",
+      "value": "دودھ پھٹنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Pain on milking",
+      "lang": "ur",
+      "value": "دودھ دوہتے وقت درد",
+      "kind": "label"
+    },
+    {
+      "string_key": "Swollen left abdomen",
+      "lang": "ur",
+      "value": "بائیں پیٹ کا پھولنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Restlessness",
+      "lang": "ur",
+      "value": "بے چینی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Difficulty breathing",
+      "lang": "ur",
+      "value": "سانس لینے میں دقت",
+      "kind": "label"
+    },
+    {
+      "string_key": "Kicking at belly",
+      "lang": "ur",
+      "value": "پیٹ پر لات مارنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Mouth sores",
+      "lang": "ur",
+      "value": "منہ کے زخم",
+      "kind": "label"
+    },
+    {
+      "string_key": "Convulsions",
+      "lang": "ur",
+      "value": "جھٹکے",
+      "kind": "label"
+    },
+    {
+      "string_key": "Bloat",
+      "lang": "ur",
+      "value": "پیٹ پھولنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Abdominal pain",
+      "lang": "ur",
+      "value": "پیٹ درد",
+      "kind": "label"
+    },
+    {
+      "string_key": "Pawing",
+      "lang": "ur",
+      "value": "زمین کریدنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Rolling",
+      "lang": "ur",
+      "value": "لوٹنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Looking at flank",
+      "lang": "ur",
+      "value": "پہلو کو دیکھنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Sweating",
+      "lang": "ur",
+      "value": "پسینہ آنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Swollen jaw glands",
+      "lang": "ur",
+      "value": "جبڑے کے غدود کی سوجن",
+      "kind": "label"
+    },
+    {
+      "string_key": "Difficulty swallowing",
+      "lang": "ur",
+      "value": "نگلنے میں دقت",
+      "kind": "label"
+    },
+    {
+      "string_key": "Reluctance to walk",
+      "lang": "ur",
+      "value": "چلنے سے گریز",
+      "kind": "label"
+    },
+    {
+      "string_key": "Heat in hooves",
+      "lang": "ur",
+      "value": "کھروں میں گرمی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Leaning back",
+      "lang": "ur",
+      "value": "پیچھے جھکنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Shifting weight",
+      "lang": "ur",
+      "value": "وزن بدلتے رہنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Bounding pulse",
+      "lang": "ur",
+      "value": "تیز نبض",
+      "kind": "label"
+    },
+    {
+      "string_key": "Small or no droppings",
+      "lang": "ur",
+      "value": "مینگنیاں کم یا نہیں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Hunched posture",
+      "lang": "ur",
+      "value": "کبڑا ہو کر بیٹھنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Bloated belly",
+      "lang": "ur",
+      "value": "پھولا ہوا پیٹ",
+      "kind": "label"
+    },
+    {
+      "string_key": "Head tilt",
+      "lang": "ur",
+      "value": "سر کا ایک طرف جھکنا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Breathing noise",
+      "lang": "ur",
+      "value": "سانس میں آواز",
+      "kind": "label"
+    },
+    {
+      "string_key": "Weight loss",
+      "lang": "ur",
+      "value": "وزن کم ہونا",
+      "kind": "label"
+    },
+    {
+      "string_key": "Bloody stool",
+      "lang": "ur",
+      "value": "خونی پاخانہ",
+      "kind": "label"
+    },
+    {
+      "string_key": "Poor growth",
+      "lang": "ur",
+      "value": "کمزور نشوونما",
+      "kind": "label"
+    },
+    {
+      "string_key": "Diamond-shaped skin patches",
+      "lang": "ur",
+      "value": "جلد پر ہیرے نما دھبے",
+      "kind": "label"
+    },
+    {
+      "string_key": "Anemia",
+      "lang": "ur",
+      "value": "خون کی کمی",
+      "kind": "label"
+    },
+    {
+      "string_key": "Weakness",
+      "lang": "ur",
+      "value": "کمزوری",
+      "kind": "label"
+    },
+    {
+      "string_key": "Swollen limbs",
+      "lang": "ur",
+      "value": "ٹانگوں کی سوجن",
+      "kind": "label"
+    },
+    {
+      "string_key": "Causes:",
+      "lang": "ur",
+      "value": "وجوہات:",
+      "kind": "label"
+    },
+    {
+      "string_key": "Close",
+      "lang": "ur",
+      "value": "بند کریں",
+      "kind": "label"
+    },
+    {
+      "string_key": "Emergency: contact a vet immediately.",
+      "lang": "ur",
+      "value": "ہنگامی حالت: فوراً ڈاکٹر سے رابطہ کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "Information only. Always consult a licensed veterinarian.",
+      "lang": "ur",
+      "value": "صرف معلومات۔ ہمیشہ لائسنس یافتہ ڈاکٹر سے مشورہ کریں۔",
+      "kind": "label"
+    },
+    {
+      "string_key": "#q",
+      "lang": "en",
+      "value": "Search diseases or symptoms…",
+      "kind": "placeholder"
+    },
+    {
+      "string_key": "#q",
+      "lang": "ur",
+      "value": "بیماری یا علامت تلاش کریں…",
+      "kind": "placeholder"
+    },
+    {
+      "string_key": "#cn",
+      "lang": "en",
+      "value": "Your name",
+      "kind": "placeholder"
+    },
+    {
+      "string_key": "#cn",
+      "lang": "ur",
+      "value": "آپ کا نام",
+      "kind": "placeholder"
+    },
+    {
+      "string_key": "#ce",
+      "lang": "en",
+      "value": "Email",
+      "kind": "placeholder"
+    },
+    {
+      "string_key": "#ce",
+      "lang": "ur",
+      "value": "ای میل",
+      "kind": "placeholder"
+    },
+    {
+      "string_key": "#cm",
+      "lang": "en",
+      "value": "Your message",
+      "kind": "placeholder"
+    },
+    {
+      "string_key": "#cm",
+      "lang": "ur",
+      "value": "آپ کا پیغام",
+      "kind": "placeholder"
+    }
+  ]
+}

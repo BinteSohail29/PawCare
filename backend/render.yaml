@@ -1,0 +1,32 @@
+# Render.com blueprint. Push this repo to GitHub, then in Render:
+#   New -> Blueprint -> pick the repo. Render reads this file.
+# JWT_SECRET and IP_HASH_SALT are generated for you on first deploy.
+services:
+  - type: web
+    name: pawcare-api
+    runtime: node
+    plan: starter            # free tier has no persistent disk; SQLite needs one
+    buildCommand: npm ci && npm run migrate && npm run seed
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DB_PATH
+        value: /var/data/pawcare.db
+      - key: DATA_DIR
+        value: /var/data
+      - key: SEED_PATH
+        value: /var/data/seed.json
+      - key: JWT_SECRET
+        generateValue: true
+      - key: IP_HASH_SALT
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false          # set this to your real site origin in the dashboard
+    disk:
+      name: pawcare-data
+      mountPath: /var/data
+      sizeGB: 1
