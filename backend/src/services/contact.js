@@ -49,7 +49,7 @@ const fingerprint = ({ email, message }) =>
  * Store a message.
  * @returns {{public_id, status, duplicate:boolean, spam_score:number}}
  */
-function submit({ name, email, message, lang = 'en', honeypot, visitorId, ipHash, userAgent, clientTimestamp }) {
+async function submit({ name, email, message, lang = 'en', honeypot, visitorId, ipHash, userAgent, clientTimestamp }) {
   // A filled honeypot field is a bot, every time. Accepted silently so the
   // bot gets a success response and does not retry with a different shape.
   if (honeypot) {
@@ -65,10 +65,10 @@ function submit({ name, email, message, lang = 'en', honeypot, visitorId, ipHash
   const fp = fingerprint({ email, message });
 
   // Replay guard: identical email+message from the same visitor within a day.
-  const dupe = get(
+  const dupe = await get(
     `SELECT public_id, status, spam_score FROM contact_messages
       WHERE substr(public_id, 1, 32) = ?
-        AND created_at > datetime('now','-1 day')
+        AND created_at > pc_ago('-1 day')
       LIMIT 1`,
     [fp]
   );
@@ -81,10 +81,10 @@ function submit({ name, email, message, lang = 'en', honeypot, visitorId, ipHash
   const public_id = fp + '-' + crypto.randomBytes(6).toString('hex');
   const status = spam_score >= 0.6 ? 'spam' : 'new';
 
-  run(
+  await run(
     `INSERT INTO contact_messages
        (public_id, name, email, message, lang, status, ip_hash, user_agent, visitor_id, spam_score, created_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?, COALESCE(?, strftime('%Y-%m-%dT%H:%M:%fZ','now')))`,
+     VALUES (?,?,?,?,?,?,?,?,?,?, COALESCE(?, pc_now()))`,
     [
       public_id, name.trim(), email.trim().toLowerCase(), message.trim(), lang,
       status, ipHash, userAgent, visitorId || null, spam_score,
@@ -117,7 +117,7 @@ function sanitiseClientTime(ts) {
 
 /* -------------------------------------------------------------- admin ---- */
 
-function list({ status, q, page = 1, limit = 25 }) {
+async function list({ status, q, page = 1, limit = 25 }) {
   const where = [];
   const params = [];
   if (status && status !== 'any') { where.push('status = ?'); params.push(status); }
@@ -127,9 +127,9 @@ function list({ status, q, page = 1, limit = 25 }) {
     params.push(like, like, like);
   }
   const clause = where.length ? 'WHERE ' + where.join(' AND ') : '';
-  const total = get(`SELECT COUNT(*) c FROM contact_messages ${clause}`, params).c;
+  const total = (await get(`SELECT COUNT(*) c FROM contact_messages ${clause}`, params)).c;
 
-  const items = all(
+  const items = await all(
     `SELECT id, public_id, name, email, message, lang, status, spam_score,
             visitor_id, created_at, replied_at
        FROM contact_messages ${clause}
@@ -141,36 +141,36 @@ function list({ status, q, page = 1, limit = 25 }) {
   return { items, total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) };
 }
 
-function setStatus(id, status) {
-  const info = run(
+async function setStatus(id, status) {
+  const info = await run(
     `UPDATE contact_messages
         SET status = ?,
             replied_at = CASE WHEN ? = 'replied'
-                              THEN strftime('%Y-%m-%dT%H:%M:%fZ','now')
+                              THEN pc_now()
                               ELSE replied_at END
       WHERE id = ?`,
     [status, status, id]
   );
   if (!info.changes) throw ApiError.notFound(`No message with id ${id}`);
-  return get('SELECT id, public_id, status, replied_at FROM contact_messages WHERE id = ?', [id]);
+  return await get('SELECT id, public_id, status, replied_at FROM contact_messages WHERE id = ?', [id]);
 }
 
-function remove(id) {
-  const info = run('DELETE FROM contact_messages WHERE id = ?', [id]);
+async function remove(id) {
+  const info = await run('DELETE FROM contact_messages WHERE id = ?', [id]);
   if (!info.changes) throw ApiError.notFound(`No message with id ${id}`);
   return { id, deleted: true };
 }
 
-function stats() {
+async function stats() {
   return {
-    by_status: all(`SELECT status, COUNT(*) count FROM contact_messages GROUP BY status`),
-    last_7_days: all(
-      `SELECT substr(created_at,1,10) day, COUNT(*) count
+    by_status: await all(`SELECT status, COUNT(*) count FROM contact_messages GROUP BY status`),
+    last_7_days: await all(
+      `SELECT substr(created_at,1,10) AS "day", COUNT(*) count
          FROM contact_messages
-        WHERE created_at > datetime('now','-7 day')
-        GROUP BY day ORDER BY day DESC`
+        WHERE created_at > pc_ago('-7 day')
+        GROUP BY "day" ORDER BY "day" DESC`
     ),
-    total: get('SELECT COUNT(*) c FROM contact_messages').c,
+    total: (await get('SELECT COUNT(*) c FROM contact_messages')).c,
   };
 }
 

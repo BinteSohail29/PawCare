@@ -35,9 +35,9 @@ const query = z.object({
  */
 router.get('/vets',
   validate({ query }),
-  asyncH((req, res) => {
+  asyncH(async (req, res) => {
     const q = req.query;
-    const result = vets.search({
+    const result = await vets.search({
       lat: q.lat, lng: q.lng, radiusKm: q.radius_km,
       city: q.city, type: q.type,
       open24h: q.open_24h === '1',
@@ -45,7 +45,7 @@ router.get('/vets',
       limit: q.limit,
     });
 
-    analytics.record({
+    await analytics.record({
       type: 'vet_lookup',
       entity: 'vets',
       entityId: q.lat !== undefined ? 'geo' : (q.city || 'list'),
@@ -65,7 +65,7 @@ router.get('/vets',
 
 router.get('/vets/:id',
   validate({ params: z.object({ id: z.coerce.number().int().positive() }) }),
-  asyncH((req, res) => ok(res, vets.byId(req.params.id)))
+  asyncH(async (req, res) => ok(res, await vets.byId(req.params.id)))
 );
 
 module.exports = router;

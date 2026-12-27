@@ -2,10 +2,10 @@
   "name": "pawcare-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Production-shaped REST backend, database and admin API for the PawCare animal health site. The original front-end HTML is never modified.",
+  "description": "REST backend, PostgreSQL database and admin inbox for the PawCare animal health site.",
   "main": "server.js",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
     "start": "node server.js",
@@ -17,11 +17,11 @@
     "create-admin": "node scripts/create-admin.js",
     "bridge": "node scripts/build-frontend.js",
     "smoke": "node scripts/smoke-test.js",
-    "artifact": "node scripts/build-artifact.js"
+    "artifact": "node scripts/build-artifact.js",
+    "vercel-build": "node scripts/vercel-build.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^11.5.0",
     "compression": "^1.7.4",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
@@ -31,6 +31,7 @@
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
-    "zod": "^3.23.8"
+    "pg": "^8.13.1",
+    "zod": "^4.6.7"
   }
 }

@@ -26,26 +26,26 @@ const publicCache = (seconds) => (req, res, next) => {
  * Everything the page needs in one request, with an ETag so repeat visits
  * cost a 304 rather than a full download.
  */
-router.get('/content', publicCache(300), asyncH((req, res) => {
-  const { payload, etag } = content.bundle();
+router.get('/content', publicCache(300), asyncH(async (req, res) => {
+  const { payload, etag } = await content.bundle();
   res.set('ETag', etag);
   if (req.get('if-none-match') === etag) return res.status(304).end();
   return ok(res, payload);
 }));
 
 /** GET /api/content/version — cheap poll for "is my cached bundle stale?" */
-router.get('/content/version', asyncH((_req, res) =>
+router.get('/content/version', asyncH(async (_req, res) =>
   ok(res, {
-    content_version: content.contentVersion(),
-    seeded_at: content.meta('content_seeded_at'),
-    source: content.meta('content_source'),
+    content_version: await content.contentVersion(),
+    seeded_at: await content.meta('content_seeded_at'),
+    source: await content.meta('content_source'),
   })
 ));
 
 /* --------------------------------------------------------------- animals -- */
 
-router.get('/animals', publicCache(300), asyncH((_req, res) =>
-  ok(res, content.listAnimals())
+router.get('/animals', publicCache(300), asyncH(async (_req, res) =>
+  ok(res, await content.listAnimals())
 ));
 
 /* -------------------------------------------------------------- symptoms -- */
@@ -53,7 +53,7 @@ router.get('/animals', publicCache(300), asyncH((_req, res) =>
 router.get('/symptoms',
   publicCache(300),
   validate({ query: z.object({ animal: slug.optional() }) }),
-  asyncH((req, res) => ok(res, content.listSymptoms({ animal: req.query.animal })))
+  asyncH(async (req, res) => ok(res, await content.listSymptoms({ animal: req.query.animal })))
 );
 
 /* -------------------------------------------------------------- diseases -- */
@@ -71,10 +71,10 @@ const diseaseQuery = z.object({
 router.get('/diseases',
   publicCache(120),
   validate({ query: diseaseQuery }),
-  asyncH((req, res) => {
+  asyncH(async (req, res) => {
     const { q, animal, urgent, page, limit, full } = req.query;
 
-    const result = content.searchDiseases({
+    const result = await content.searchDiseases({
       q,
       animal,
       urgent: urgent === undefined ? undefined : ['1', 'true'].includes(urgent),
@@ -84,7 +84,7 @@ router.get('/diseases',
     });
 
     if (q) {
-      analytics.record({
+      await analytics.record({
         type: 'search', entity: 'disease', entityId: q.slice(0, 80),
         lang: req.query.lang, visitorId: req.get('x-visitor-id'), ipHash: ipHashOf(req),
       });
@@ -100,11 +100,11 @@ router.get('/diseases',
 
 router.get('/diseases/:slug',
   validate({ params: z.object({ slug }) }),
-  asyncH((req, res) => {
-    const disease = content.getDisease(req.params.slug);
+  asyncH(async (req, res) => {
+    const disease = await content.getDisease(req.params.slug);
 
-    content.bumpView(req.params.slug);
-    analytics.record({
+    await content.bumpView(req.params.slug);
+    await analytics.record({
       type: 'disease_view', entity: 'disease', entityId: req.params.slug,
       lang: req.query.lang, visitorId: req.get('x-visitor-id'), ipHash: ipHashOf(req),
     });
@@ -115,8 +115,8 @@ router.get('/diseases/:slug',
 
 /* ------------------------------------------------------------ ui strings -- */
 
-router.get('/ui-strings', publicCache(600), asyncH((_req, res) =>
-  ok(res, content.uiStrings())
+router.get('/ui-strings', publicCache(600), asyncH(async (_req, res) =>
+  ok(res, await content.uiStrings())
 ));
 
 module.exports = router;

@@ -5,25 +5,25 @@
  * Every read returns a shape the existing front end can consume directly —
  * bilingual fields side by side, slugs for keys, display names for humans.
  */
-const { all, get, run, hasFts, splitList: _unused } = require('../db');
+const { all, get, run } = require('../db');
 const { splitList, ApiError } = require('../utils/http');
 const crypto = require('crypto');
 
 /* ------------------------------------------------------------------ meta -- */
 
-function meta(key, fallback = null) {
-  const row = get('SELECT value FROM app_meta WHERE key = ?', [key]);
+async function meta(key, fallback = null) {
+  const row = await get('SELECT value FROM app_meta WHERE key = ?', [key]);
   return row ? row.value : fallback;
 }
 
-function contentVersion() {
-  return meta('content_version', '0');
+async function contentVersion() {
+  return await meta('content_version', '0');
 }
 
 /* --------------------------------------------------------------- animals -- */
 
-function listAnimals() {
-  return all('SELECT * FROM v_animal_counts').map((a) => ({
+async function listAnimals() {
+  return (await all('SELECT * FROM v_animal_counts')).map((a) => ({
     slug: a.slug,
     name: { en: a.name_en, ur: a.name_ur || a.name_en },
     sort_order: a.sort_order,
@@ -35,7 +35,7 @@ function listAnimals() {
 /* -------------------------------------------------------------- symptoms -- */
 
 /** All symptoms, or only those seen in a given animal's diseases. */
-function listSymptoms({ animal } = {}) {
+async function listSymptoms({ animal } = {}) {
   const sql = animal
     ? `SELECT DISTINCT s.*
          FROM symptoms s
@@ -47,7 +47,7 @@ function listSymptoms({ animal } = {}) {
         ORDER BY s.name_en`
     : `SELECT * FROM symptoms ORDER BY name_en`;
 
-  return all(sql, animal ? [animal] : []).map((s) => ({
+  return (await all(sql, animal ? [animal] : [])).map((s) => ({
     slug: s.slug,
     name: { en: s.name_en, ur: s.name_ur || s.name_en },
     red_flag: !!s.is_red_flag,
@@ -90,9 +90,9 @@ function shapeDisease(row, { includeBody = true } = {}) {
 
 /**
  * Paged, filtered disease search.
- * `q` goes through FTS5 when the index exists, otherwise a bilingual LIKE scan.
+ * `q` matches any word against the bilingual search text (see rebuildSearch).
  */
-function searchDiseases({ q, animal, urgent, status = 'published', page = 1, limit = 24, includeBody = false }) {
+async function searchDiseases({ q, animal, urgent, status = 'published', page = 1, limit = 24, includeBody = false }) {
   const where = [];
   const params = [];
 
@@ -108,33 +108,21 @@ function searchDiseases({ q, animal, urgent, status = 'published', page = 1, lim
   }
 
   if (q) {
-    const term = String(q).trim();
-    if (hasFts() && term.length >= 2) {
-      // Prefix-match every token so "fev" finds "fever"; quote to neutralise
-      // FTS operator characters in user input.
-      const match = term
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((t) => '"' + t.replace(/"/g, '""') + '"*')
-        .join(' OR ');
-      where.push(`v.id IN (SELECT disease_id FROM diseases_fts WHERE diseases_fts MATCH ?)`);
-      params.push(match);
+    const words = String(q).toLowerCase().split(/[^\p{L}\p{N}\p{M}]+/u).filter(Boolean).slice(0, 12);
+    if (!words.length) {
+      where.push('FALSE');
     } else {
-      const like = '%' + term.toLowerCase() + '%';
-      where.push(`(
-        lower(v.name_en) LIKE ? OR lower(COALESCE(v.name_ur,'')) LIKE ?
-        OR lower(COALESCE(v.symptom_names_en,'')) LIKE ?
-        OR lower(COALESCE(v.symptom_names_ur,'')) LIKE ?
-        OR lower(COALESCE(v.cause_en,'')) LIKE ?
-      )`);
-      params.push(like, like, like, like, like);
+      // Words hold only letters, digits and marks, so no LIKE wildcard survives.
+      where.push(`v.id IN (SELECT disease_id FROM disease_search
+                            WHERE ${words.map(() => 'doc LIKE ?').join(' OR ')})`);
+      params.push(...words.map((w) => '%' + w + '%'));
     }
   }
 
   const clause = where.length ? 'WHERE ' + where.join(' AND ') : '';
-  const total = get(`SELECT COUNT(*) c FROM v_disease_full v ${clause}`, params).c;
+  const total = (await get(`SELECT COUNT(*) c FROM v_disease_full v ${clause}`, params)).c;
 
-  const rows = all(
+  const rows = await all(
     `SELECT * FROM v_disease_full v
      ${clause}
      ORDER BY v.urgent DESC, v.name_en ASC
@@ -151,8 +139,8 @@ function searchDiseases({ q, animal, urgent, status = 'published', page = 1, lim
   };
 }
 
-function getDisease(slug, { status = 'published' } = {}) {
-  const row = get(
+async function getDisease(slug, { status = 'published' } = {}) {
+  const row = await get(
     `SELECT * FROM v_disease_full v WHERE v.slug = ?${status === 'any' ? '' : ' AND v.status = ?'}`,
     status === 'any' ? [slug] : [slug, status]
   );
@@ -161,14 +149,14 @@ function getDisease(slug, { status = 'published' } = {}) {
 }
 
 /** Fire-and-forget popularity counter. */
-function bumpView(slug) {
-  run('UPDATE diseases SET view_count = view_count + 1 WHERE slug = ?', [slug]);
+async function bumpView(slug) {
+  await run('UPDATE diseases SET view_count = view_count + 1 WHERE slug = ?', [slug]);
 }
 
 /* ------------------------------------------------------------ ui strings -- */
 
-function uiStrings() {
-  const rows = all('SELECT string_key, lang, value, kind FROM ui_strings');
+async function uiStrings() {
+  const rows = await all('SELECT string_key, lang, value, kind FROM ui_strings');
   const labels = {};
   const placeholders = {};
   for (const r of rows) {
@@ -186,15 +174,15 @@ function uiStrings() {
  * Carries a strong ETag derived from the content version plus row counts, so
  * a browser can revalidate with a 304 instead of re-downloading.
  */
-function bundle() {
-  const animals = listAnimals();
-  const symptoms = listSymptoms();
-  const diseases = searchDiseases({ limit: 1000, page: 1, includeBody: true }).items;
-  const strings = uiStrings();
+async function bundle() {
+  const animals = await listAnimals();
+  const symptoms = await listSymptoms();
+  const diseases = (await searchDiseases({ limit: 1000, page: 1, includeBody: true })).items;
+  const strings = await uiStrings();
 
   const payload = {
-    content_version: contentVersion(),
-    seeded_at: meta('content_seeded_at'),
+    content_version: await contentVersion(),
+    seeded_at: await meta('content_seeded_at'),
     counts: {
       animals: animals.length,
       symptoms: symptoms.length,
@@ -209,7 +197,7 @@ function bundle() {
   const etag = 'W/"' + crypto
     .createHash('sha1')
     .update(payload.content_version + ':' + diseases.length + ':' + symptoms.length +
-            ':' + (get('SELECT MAX(updated_at) m FROM diseases').m || ''))
+            ':' + ((await get('SELECT MAX(updated_at) m FROM diseases')).m || ''))
     .digest('hex')
     .slice(0, 24) + '"';
 

@@ -27,11 +27,11 @@ const body = z.object({
  */
 router.post('/symptom-check',
   validate({ body }),
-  asyncH((req, res) => {
+  asyncH(async (req, res) => {
     const { animal, symptoms, lang, limit } = req.body;
-    const result = matcher.match(animal, symptoms, { limit });
+    const result = await matcher.match(animal, symptoms, { limit });
 
-    analytics.recordSymptomCheck({
+    await analytics.recordSymptomCheck({
       animalSlug: animal, symptomSlugs: symptoms, result, lang,
       visitorId: req.get('x-visitor-id'),
     });

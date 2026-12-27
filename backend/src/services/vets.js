@@ -6,7 +6,7 @@
  * great-circle distance is computed and the box's corner bias is removed by
  * filtering on true distance. Cheap, and correct outside the poles.
  */
-const { all, get, run } = require('../db');
+const { all, get, run, insert } = require('../db');
 const config = require('../config');
 const { ApiError } = require('../utils/http');
 
@@ -53,7 +53,7 @@ function shape(v, distanceKm) {
  * Nearby search. Without coordinates it degrades to a plain filtered list,
  * which is what the page's "search without location" path needs.
  */
-function search({ lat, lng, radiusKm, city, type, open24h, largeAnimals, limit = 20 }) {
+async function search({ lat, lng, radiusKm, city, type, open24h, largeAnimals, limit = 20 }) {
   const hasPoint = Number.isFinite(lat) && Number.isFinite(lng);
   const radius = Math.min(
     config.vets.maxRadiusKm,
@@ -77,7 +77,7 @@ function search({ lat, lng, radiusKm, city, type, open24h, largeAnimals, limit =
     params.push(lat - dLat, lat + dLat, lng - dLng, lng + dLng);
   }
 
-  const rows = all(
+  const rows = await all(
     `SELECT * FROM vets WHERE ${where.join(' AND ')} LIMIT 500`,
     params
   );
@@ -105,14 +105,14 @@ function search({ lat, lng, radiusKm, city, type, open24h, largeAnimals, limit =
   };
 }
 
-function byId(id) {
-  const v = get('SELECT * FROM vets WHERE id = ? AND is_active = 1', [id]);
+async function byId(id) {
+  const v = await get('SELECT * FROM vets WHERE id = ? AND is_active = 1', [id]);
   if (!v) throw ApiError.notFound(`No vet with id ${id}`);
   return shape(v);
 }
 
-function create(data) {
-  const info = run(
+async function create(data) {
+  const id = await insert(
     `INSERT INTO vets (name, clinic_type, address, city, region, country, phone,
                        whatsapp, email, lat, lng, open_24h, treats_large_animals,
                        is_verified, notes)
@@ -126,28 +126,28 @@ function create(data) {
       ...data,
     }
   );
-  return byId(info.lastInsertRowid);
+  return await byId(id);
 }
 
-function update(id, data) {
-  const existing = get('SELECT * FROM vets WHERE id = ?', [id]);
+async function update(id, data) {
+  const existing = await get('SELECT * FROM vets WHERE id = ?', [id]);
   if (!existing) throw ApiError.notFound(`No vet with id ${id}`);
 
   const fields = Object.keys(data).filter((k) => k !== 'id');
   if (!fields.length) return shape(existing);
 
-  run(
+  await run(
     `UPDATE vets SET ${fields.map((f) => `${f} = @${f}`).join(', ')},
-       updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+       updated_at = pc_now()
      WHERE id = @id`,
     { ...data, id }
   );
-  return byId(id);
+  return await byId(id);
 }
 
 /** Soft delete — the row stays for audit purposes. */
-function deactivate(id) {
-  const info = run('UPDATE vets SET is_active = 0 WHERE id = ?', [id]);
+async function deactivate(id) {
+  const info = await run('UPDATE vets SET is_active = 0 WHERE id = ?', [id]);
   if (!info.changes) throw ApiError.notFound(`No vet with id ${id}`);
   return { id, is_active: false };
 }

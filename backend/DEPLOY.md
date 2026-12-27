@@ -1,126 +1,37 @@
-# Getting the backend online
+# Getting PawCare online
 
-The API is a normal Node service with a SQLite file. It needs a host with a
-**persistent disk** — SQLite is a file, so a platform with an ephemeral
-filesystem loses your inbox on every restart.
+One Vercel project serves the site and the API; Supabase holds the data.
 
-Three options, cheapest effort first.
+1. **Vercel → Add New → Project**, import this repository, and set
+   **Root Directory** to `backend`. `vercel.json` covers the rest.
+2. In that project, **Storage → Supabase → Create**. It sets `POSTGRES_URL`
+   on its own; there is nothing to copy.
+3. **Redeploy.** The build creates the tables and loads the disease library,
+   once. Later deployments apply new migrations and leave your data alone.
+4. **First admin.** In Supabase open the table `app_meta` and copy the value
+   of `setup_code`. Go to `/admin.html`, enter the code and choose an email
+   and password. The code works once.
 
----
+Check it: `https://<your-site>/api/health` should say `"status":"ok"`.
 
-## 1. Render (easiest)
+## Things to know
 
-`render.yaml` is already in this repo.
+- Preview deployments never touch the database.
+- Contact messages arrive in `/admin.html`. No email is sent for them.
+- Changing the database password signs every admin out.
+- The free Vercel plan is for non-commercial sites.
 
-1. Push this folder to a GitHub repo.
-2. Render → **New** → **Blueprint** → pick the repo.
-3. Render reads `render.yaml`, attaches a 1 GB disk, and generates
-   `JWT_SECRET` and `IP_HASH_SALT` for you.
-4. Set `CORS_ORIGINS` in the dashboard to your real site origin.
-5. After the first deploy, open the Shell tab and run:
-   ```bash
-   node scripts/create-admin.js you@example.com
-   ```
-
-You get `https://pawcare-api.onrender.com`. Check it:
-
-```bash
-curl https://pawcare-api.onrender.com/api/health
-```
-
-> The free plan has **no persistent disk** and sleeps after inactivity. Use
-> Starter or above, or your data will not survive.
-
----
-
-## 2. Fly.io
-
-`fly.toml` is already in this repo.
+## Back up
 
 ```bash
-fly launch --no-deploy --copy-config
-fly volumes create pawcare_data --size 1
-fly secrets set JWT_SECRET=$(openssl rand -hex 48) \
-                IP_HASH_SALT=$(openssl rand -hex 48)
-fly deploy
-fly ssh console -C "node scripts/create-admin.js you@example.com"
+pg_dump "$DATABASE_URL" --schema=public --no-owner > pawcare-$(date +%F).sql
 ```
 
----
-
-## 3. Any VPS (Hostinger, Contabo, DigitalOcean, a Pakistani host)
+## Test a live deployment
 
 ```bash
-git clone <your-repo> /opt/pawcare && cd /opt/pawcare
-npm ci
-cp .env.example .env
-# fill JWT_SECRET and IP_HASH_SALT:
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-npm run setup
-node scripts/create-admin.js you@example.com
-
-sudo npm i -g pm2
-pm2 start server.js --name pawcare
-pm2 save && pm2 startup
+SMOKE_BASE=https://<your-site> npm run smoke
 ```
 
-nginx in front:
-
-```nginx
-server {
-  server_name api.yourdomain.com;
-  location / {
-    proxy_pass http://127.0.0.1:3000;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-  }
-}
-```
-
-Then `sudo certbot --nginx -d api.yourdomain.com`, and set `TRUST_PROXY=1` in
-`.env` so rate limiting sees real client IPs.
-
-Or skip all of that: `docker compose up -d --build`.
-
----
-
-## Pointing the page at it
-
-Once the API has a domain, rebuild the page against it:
-
-```bash
-npm run bridge -- "/path/to/your.html"
-```
-
-then open `public/PawCare_with_backend.html` and set the base URL in the
-commented block the build script inserted:
-
-```html
-<script>window.PAWCARE_API_BASE = "https://api.yourdomain.com";</script>
-```
-
-Serve that HTML from anywhere — Netlify, Vercel, GitHub Pages, Cloudflare
-Pages, the same VPS. Set `CORS_ORIGINS` on the API to that site's origin.
-
----
-
-## Before you go live
-
-- [ ] `JWT_SECRET` and `IP_HASH_SALT` set, 32+ chars, not committed
-- [ ] `CORS_ORIGINS` is your real origin, not `*`
-- [ ] `TRUST_PROXY=1` if behind nginx/Cloudflare/a platform router
-- [ ] `data/pawcare.db` on a persistent volume, and backed up
-      (`sqlite3 data/pawcare.db ".backup backup.db"`)
-- [ ] The 5 sample clinics replaced with real ones
-- [ ] `npm run smoke` passes against the live URL:
-      `SMOKE_BASE=https://api.yourdomain.com npm run smoke`
-
-## Backups
-
-```bash
-# safe while the server is running
-sqlite3 /var/data/pawcare.db ".backup /var/data/backup-$(date +%F).db"
-```
-
-Keep the `.db`, `.db-wal` and `.db-shm` files together if you copy them raw.
+The full suite needs the sample clinics, so its vet checks pass only against a
+development database.

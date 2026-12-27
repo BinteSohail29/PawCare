@@ -17,7 +17,7 @@ const logger = require('./src/logger');
 const security = require('./src/middleware/security');
 const limiters = require('./src/middleware/ratelimit');
 const { notFound, errorHandler } = require('./src/middleware/errors');
-const { db, close: closeDb } = require('./src/db');
+const { get, close: closeDb } = require('./src/db');
 
 const app = express();
 
@@ -50,7 +50,7 @@ app.use(express.static(config.paths.public, {
 
 /** `/` serves the backend-wired copy of the page when it has been generated. */
 app.get('/', (req, res, next) => {
-  const candidates = ['index.html', 'PawCare_with_backend.html'];
+  const candidates = ['PawCare_with_backend.html'];
   for (const name of candidates) {
     const full = path.join(config.paths.public, name);
     if (fs.existsSync(full)) return res.sendFile(full);
@@ -67,12 +67,12 @@ app.use(errorHandler);
 
 let server;
 
-function start() {
-  // Fail fast if the schema was never applied.
+async function start() {
+  // Fail fast if the database is unreachable or the schema was never applied.
   try {
-    db.prepare('SELECT 1 FROM diseases LIMIT 1').get();
-  } catch {
-    logger.error('database is not initialised — run:  npm run setup');
+    await get('SELECT 1 FROM diseases LIMIT 1');
+  } catch (err) {
+    logger.error('database is not ready — check DATABASE_URL, then run:  npm run setup', { err: err.message });
     process.exit(1);
   }
 
@@ -80,7 +80,6 @@ function start() {
     logger.info('PawCare API listening', {
       url: `http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`,
       env: config.env,
-      db: config.paths.db,
     });
   });
 
@@ -91,10 +90,10 @@ function start() {
 /** Finish in-flight requests, then close the database cleanly. */
 function shutdown(signal) {
   logger.info(`received ${signal}, shutting down`);
-  if (!server) { closeDb(); process.exit(0); }
+  if (!server) { closeDb().finally(() => process.exit(0)); return; }
 
-  server.close(() => {
-    closeDb();
+  server.close(async () => {
+    await closeDb();
     logger.info('shutdown complete');
     process.exit(0);
   });
@@ -106,6 +105,8 @@ function shutdown(signal) {
   }, 10_000).unref();
 }
 
+// Lifecycle hooks belong to the long-running server, not to a serverless import.
+if (require.main === module) {
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('unhandledRejection', (err) => logger.error('unhandled rejection', { err: String(err) }));
@@ -114,6 +115,7 @@ process.on('uncaughtException', (err) => {
   shutdown('uncaughtException');
 });
 
-if (require.main === module) start();
+start();
+}
 
 module.exports = { app, start };

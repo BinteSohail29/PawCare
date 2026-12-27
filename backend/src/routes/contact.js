@@ -38,10 +38,10 @@ const body = z.object({
 router.post('/contact',
   limiters.contact,
   validate({ body }),
-  asyncH((req, res) => {
+  asyncH(async (req, res) => {
     const b = req.body;
 
-    const result = contact.submit({
+    const result = await contact.submit({
       name: b.name,
       email: b.email,
       message: b.message,
@@ -54,7 +54,7 @@ router.post('/contact',
     });
 
     if (!result.duplicate && result.status !== 'spam') {
-      analytics.record({
+      await analytics.record({
         type: 'contact_submit', lang: b.lang,
         visitorId: b.visitor_id || req.get('x-visitor-id'),
         ipHash: ipHashOf(req),

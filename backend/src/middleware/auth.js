@@ -21,12 +21,12 @@ function signAccessToken(user) {
 }
 
 /** Issue a refresh token: random secret to the client, SHA-256 to the table. */
-function issueRefreshToken(userId, userAgent) {
+async function issueRefreshToken(userId, userAgent) {
   const token = crypto.randomBytes(48).toString('base64url');
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
   const expires = new Date(Date.now() + config.auth.refreshTtlDays * 86400000);
 
-  run(
+  await run(
     `INSERT INTO refresh_tokens (user_id, token_hash, expires_at, user_agent)
      VALUES (?,?,?,?)`,
     [userId, tokenHash, expires.toISOString(), userAgent || null]
@@ -34,35 +34,35 @@ function issueRefreshToken(userId, userAgent) {
   return { token, expires };
 }
 
-function findRefreshToken(token) {
+async function findRefreshToken(token) {
   if (!token) return null;
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-  return get(
+  return await get(
     `SELECT rt.*, u.email, u.role, u.name, u.is_active
        FROM refresh_tokens rt
        JOIN users u ON u.id = rt.user_id
       WHERE rt.token_hash = ?
         AND rt.revoked_at IS NULL
-        AND rt.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')`,
+        AND rt.expires_at > pc_now()`,
     [tokenHash]
   );
 }
 
-function revokeRefreshToken(token) {
+async function revokeRefreshToken(token) {
   if (!token) return;
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-  run(
+  await run(
     `UPDATE refresh_tokens
-        SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        SET revoked_at = pc_now()
       WHERE token_hash = ? AND revoked_at IS NULL`,
     [tokenHash]
   );
 }
 
-function revokeAllForUser(userId) {
-  run(
+async function revokeAllForUser(userId) {
+  await run(
     `UPDATE refresh_tokens
-        SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        SET revoked_at = pc_now()
       WHERE user_id = ? AND revoked_at IS NULL`,
     [userId]
   );
@@ -79,7 +79,7 @@ function cookieOptions() {
 }
 
 /** Populate req.user from a bearer token; 401 when absent or invalid. */
-function requireAuth(req, _res, next) {
+async function requireAuth(req, _res, next) {
   const header = req.get('authorization') || '';
   const [scheme, token] = header.split(' ');
 
@@ -88,7 +88,7 @@ function requireAuth(req, _res, next) {
   }
   try {
     const claims = jwt.verify(token, config.auth.jwtSecret, { issuer: 'pawcare-api' });
-    const user = get('SELECT id, email, role, name, is_active FROM users WHERE id = ?', [claims.sub]);
+    const user = await get('SELECT id, email, role, name, is_active FROM users WHERE id = ?', [claims.sub]);
 
     if (!user || !user.is_active) {
       return next(ApiError.unauthorized('This account is no longer active.'));
@@ -96,6 +96,8 @@ function requireAuth(req, _res, next) {
     req.user = user;
     next();
   } catch (err) {
+    // A database failure is our fault, not a bad token.
+    if (!(err instanceof jwt.JsonWebTokenError)) return next(err);
     const expired = err.name === 'TokenExpiredError';
     next(ApiError.unauthorized(expired ? 'Access token has expired.' : 'Invalid access token.'));
   }

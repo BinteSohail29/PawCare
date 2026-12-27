@@ -24,9 +24,9 @@ const body = z.object({
 router.post('/events',
   limiters.events,
   validate({ body }),
-  asyncH((req, res) => {
+  asyncH(async (req, res) => {
     const b = req.body;
-    const result = analytics.record({
+    const result = await analytics.record({
       type: b.type, path: b.path, ref: b.ref, lang: b.lang,
       entity: b.entity, entityId: b.entity_id,
       visitorId: b.visitor_id || req.get('x-visitor-id'),

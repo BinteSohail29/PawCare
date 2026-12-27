@@ -42,13 +42,15 @@ const csp = {
   },
 };
 
-function corsOptions() {
+function corsOptions(req) {
+  const own = req.get('host');
   const list = config.cors.origins;
   const allowAny = list.includes('*');
   return {
     origin(origin, cb) {
       // Same-origin requests and server-to-server calls send no Origin header.
       if (!origin || allowAny || list.includes(origin)) return cb(null, true);
+      try { if (new URL(origin).host === own) return cb(null, true); } catch { /* 'null' origin */ }
       cb(ApiError.forbidden(`Origin ${origin} is not allowed`));
     },
     credentials: true,
@@ -71,7 +73,7 @@ function apply(app) {
     hsts: config.isProd ? { maxAge: 15552000, includeSubDomains: true } : false,
   }));
 
-  app.use(cors(corsOptions()));
+  app.use(cors((req, cb) => cb(null, corsOptions(req))));
   app.use(compression());
 
   if (!config.logging.silent) {

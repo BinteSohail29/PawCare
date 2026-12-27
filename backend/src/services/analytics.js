@@ -11,10 +11,10 @@ const ALLOWED = new Set([
   'language_switch', 'search', 'contact_submit',
 ]);
 
-function record({ type, path, ref, lang, entity, entityId, visitorId, ipHash }) {
+async function record({ type, path, ref, lang, entity, entityId, visitorId, ipHash }) {
   if (!ALLOWED.has(type)) return { recorded: false, reason: 'unknown_event_type' };
 
-  run(
+  await run(
     `INSERT INTO page_events (event_type, path, ref, lang, entity, entity_id, visitor_id, ip_hash)
      VALUES (?,?,?,?,?,?,?,?)`,
     [
@@ -32,15 +32,15 @@ function record({ type, path, ref, lang, entity, entityId, visitorId, ipHash }) 
 }
 
 /** Persist a symptom check for reporting on what people actually look up. */
-function recordSymptomCheck({ animalSlug, symptomSlugs, result, lang, visitorId }) {
+async function recordSymptomCheck({ animalSlug, symptomSlugs, result, lang, visitorId }) {
   const animal = animalSlug
-    ? get('SELECT id FROM animals WHERE slug = ?', [animalSlug])
+    ? await get('SELECT id FROM animals WHERE slug = ?', [animalSlug])
     : null;
   const top = result.matches?.[0]
-    ? get('SELECT id FROM diseases WHERE slug = ?', [result.matches[0].slug])
+    ? await get('SELECT id FROM diseases WHERE slug = ?', [result.matches[0].slug])
     : null;
 
-  run(
+  await run(
     `INSERT INTO symptom_checks
        (animal_id, symptom_slugs, symptom_count, top_disease_id, match_count, had_urgent, lang, visitor_id)
      VALUES (?,?,?,?,?,?,?,?)`,
@@ -57,44 +57,44 @@ function recordSymptomCheck({ animalSlug, symptomSlugs, result, lang, visitorId 
   );
 }
 
-function dashboard({ days = 30 } = {}) {
+async function dashboard({ days = 30 } = {}) {
   const since = `-${Math.max(1, Math.min(365, days))} day`;
 
   return {
     window_days: days,
     totals: {
-      events: get(`SELECT COUNT(*) c FROM page_events WHERE created_at > datetime('now',?)`, [since]).c,
-      symptom_checks: get(`SELECT COUNT(*) c FROM symptom_checks WHERE created_at > datetime('now',?)`, [since]).c,
-      messages: get(`SELECT COUNT(*) c FROM contact_messages WHERE created_at > datetime('now',?)`, [since]).c,
-      unique_visitors: get(
+      events: (await get(`SELECT COUNT(*) c FROM page_events WHERE created_at > pc_ago(?)`, [since])).c,
+      symptom_checks: (await get(`SELECT COUNT(*) c FROM symptom_checks WHERE created_at > pc_ago(?)`, [since])).c,
+      messages: (await get(`SELECT COUNT(*) c FROM contact_messages WHERE created_at > pc_ago(?)`, [since])).c,
+      unique_visitors: (await get(
         `SELECT COUNT(DISTINCT visitor_id) c FROM page_events
-          WHERE visitor_id IS NOT NULL AND created_at > datetime('now',?)`, [since]).c,
+          WHERE visitor_id IS NOT NULL AND created_at > pc_ago(?)`, [since])).c,
     },
-    events_by_type: all(
+    events_by_type: await all(
       `SELECT event_type, COUNT(*) count FROM page_events
-        WHERE created_at > datetime('now',?)
+        WHERE created_at > pc_ago(?)
         GROUP BY event_type ORDER BY count DESC`, [since]),
-    events_by_day: all(
-      `SELECT substr(created_at,1,10) day, COUNT(*) count FROM page_events
-        WHERE created_at > datetime('now',?)
-        GROUP BY day ORDER BY day DESC LIMIT 60`, [since]),
-    language_split: all(
+    events_by_day: await all(
+      `SELECT substr(created_at,1,10) AS "day", COUNT(*) count FROM page_events
+        WHERE created_at > pc_ago(?)
+        GROUP BY "day" ORDER BY "day" DESC LIMIT 60`, [since]),
+    language_split: await all(
       `SELECT COALESCE(lang,'unknown') lang, COUNT(*) count FROM page_events
-        WHERE created_at > datetime('now',?)
+        WHERE created_at > pc_ago(?)
         GROUP BY lang ORDER BY count DESC`, [since]),
-    top_diseases: all(
+    top_diseases: await all(
       `SELECT slug, name_en, view_count FROM diseases
         ORDER BY view_count DESC, name_en LIMIT 15`),
-    top_checked_animals: all(
+    top_checked_animals: await all(
       `SELECT COALESCE(a.slug,'unspecified') slug, COUNT(*) count
          FROM symptom_checks sc
          LEFT JOIN animals a ON a.id = sc.animal_id
-        WHERE sc.created_at > datetime('now',?)
+        WHERE sc.created_at > pc_ago(?)
         GROUP BY a.slug ORDER BY count DESC LIMIT 10`, [since]),
-    urgent_check_rate: (() => {
-      const r = get(
+    urgent_check_rate: await (async () => {
+      const r = await get(
         `SELECT COUNT(*) total, SUM(had_urgent) urgent FROM symptom_checks
-          WHERE created_at > datetime('now',?)`, [since]);
+          WHERE created_at > pc_ago(?)`, [since]);
       return r.total ? Number(((r.urgent || 0) / r.total).toFixed(3)) : 0;
     })(),
   };

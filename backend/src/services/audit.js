@@ -2,8 +2,8 @@
 /** Append-only record of every write an authenticated user performs. */
 const { all, run } = require('../db');
 
-function log({ userId, action, entity, entityId, meta, ipHash }) {
-  run(
+async function log({ userId, action, entity, entityId, meta, ipHash }) {
+  await run(
     `INSERT INTO audit_log (user_id, action, entity, entity_id, meta, ip_hash)
      VALUES (?,?,?,?,?,?)`,
     [
@@ -16,8 +16,8 @@ function log({ userId, action, entity, entityId, meta, ipHash }) {
   );
 }
 
-function list({ limit = 100 } = {}) {
-  return all(
+async function list({ limit = 100 } = {}) {
+  return await all(
     `SELECT al.*, u.email AS user_email
        FROM audit_log al
        LEFT JOIN users u ON u.id = al.user_id

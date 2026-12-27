@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PawCare admin</title>
+<style>
+:root{--bg:#12110e;--card:#1d1b16;--line:#38342a;--text:#f3efe4;--dim:#b3ab98;--gold:#e0b354;--bad:#f08a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.narrow{max-width:420px;margin:8vh auto}
+label{display:block;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
+button.main{background:var(--gold);border-color:var(--gold);color:#1b1608;font-weight:600}
+form button.main{width:100%;margin-top:18px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--dim);font-size:14px}
+.stats b{display:block;font-size:24px;color:var(--text);font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.bar>*{width:auto;flex:1 1 160px}
+.meta{color:var(--dim);font-size:14px;overflow-wrap:anywhere}.msg{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.tag{color:var(--gold)}.err{color:var(--bad);min-height:24px;margin:10px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<section id="auth" class="card narrow" hidden>
+  <h1 id="authTitle">Sign in</h1>
+  <p class="meta" id="authHelp"></p>
+  <form id="authForm">
+    <div id="codeRow" hidden><label for="code">Setup code</label><input id="code" autocomplete="off" autocapitalize="characters"></div>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required>
+    <button class="main" id="authBtn">Sign in</button>
+    <p class="err" id="authErr" role="alert"></p>
+  </form>
+</section>
+<section id="app" hidden>
+  <header><h1>PawCare inbox</h1><button id="out">Sign out</button></header>
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <select id="status" aria-label="Show messages">
+      <option value="any">All messages</option><option value="new">New</option><option value="read">Read</option>
+      <option value="replied">Replied</option><option value="spam">Spam</option><option value="archived">Archived</option>
+    </select>
+    <input id="q" type="search" placeholder="Search name, email or message" aria-label="Search messages">
+  </div>
+  <p class="err" id="appErr" role="alert"></p>
+  <div id="list"></div>
+  <button id="more" hidden>Load more</button>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},token=null,setup=false,page=1;
+function call(method,path,body,retried){
+  return fetch('/api'+path,{method:method,credentials:'same-origin',
+    headers:Object.assign({Accept:'application/json'},body?{'Content-Type':'application/json'}:{},token?{Authorization:'Bearer '+token}:{}),
+    body:body?JSON.stringify(body):undefined
+  }).then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+    if(r.ok&&j.ok!==false)return j;
+    // The access token lasts 15 minutes; renew it once with the session cookie.
+    if(r.status===401&&token&&!retried&&path.indexOf('/auth/')!==0)
+      return renew().then(function(){return call(method,path,body,true)});
+    var d=j.error&&j.error.details&&j.error.details[0];
+    var e=new Error(d?d.message:(j.error&&j.error.message)||'Something went wrong. Please try again.');e.status=r.status;throw e;
+  })});
+}
+function renew(){return call('POST','/auth/refresh',{}).then(function(j){token=j.data.access_token})}
+function showAuth(){
+  token=null;$('app').hidden=true;
+  call('GET','/auth/setup').then(function(j){setup=j.data.needed}).catch(function(){setup=false}).then(function(){
+    $('auth').hidden=false;$('codeRow').hidden=!setup;$('code').required=setup;
+    $('password').minLength=setup?10:8;$('password').autocomplete=setup?'new-password':'current-password';
+    $('authTitle').textContent=setup?'Create the admin account':'Sign in';
+    $('authBtn').textContent=setup?'Create account':'Sign in';
+    $('authHelp').textContent=setup?'The setup code is in your database: table app_meta, row setup_code. It works once. Choose a password of at least 10 characters.':'';
+    $(setup?'code':'email').focus();
+  });
+}
+$('authForm').onsubmit=function(ev){
+  ev.preventDefault();$('authErr').textContent='';$('authBtn').disabled=true;
+  var c={email:$('email').value,password:$('password').value};
+  (setup?call('POST','/auth/setup',Object.assign({code:$('code').value},c)):Promise.resolve())
+    .then(function(){setup=false;return call('POST','/auth/login',c)})
+    .then(function(j){token=j.data.access_token;$('password').value='';open()})
+    .catch(function(e){$('authErr').textContent=e.message})
+    .then(function(){$('authBtn').disabled=false});
+};
+$('out').onclick=function(){call('POST','/auth/logout',{}).catch(function(){}).then(showAuth)};
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function open(){$('auth').hidden=true;$('app').hidden=false;stats();load(true)}
+function stats(){
+  call('GET','/admin/stats').then(function(j){
+    var d=j.data,by={};d.inbox.by_status.forEach(function(r){by[r.status]=r.count});
+    var box=$('stats');box.textContent='';
+    [['New messages',by.new||0],['All messages',d.inbox.total],['Visitors, 30 days',d.analytics.totals.unique_visitors],
+     ['Symptom checks, 30 days',d.analytics.totals.symptom_checks]].forEach(function(p){
+      var c=el('div','',p[0]);c.prepend(el('b','',p[1].toLocaleString()));box.append(c)});
+  }).catch(fail);
+}
+function fail(e){if(e.status===401)return showAuth();$('appErr').textContent=e.message}
+function load(fresh){
+  if(fresh)page=1;$('appErr').textContent='';
+  call('GET','/admin/messages?limit=25&page='+page+'&status='+$('status').value+($('q').value.trim()?'&q='+encodeURIComponent($('q').value.trim()):''))
+  .then(function(j){
+    if(fresh)$('list').textContent='';
+    if(fresh&&!j.data.length)$('list').append(el('p','meta','No messages here yet.'));
+    j.data.forEach(function(m){$('list').append(row(m))});
+    $('more').hidden=page>=j.meta.pages;
+  }).catch(fail);
+}
+function row(m){
+  var c=el('article','card'),tag=el('span','tag',m.status),h=el('h2','',m.name+' '),info=el('p','meta',m.email+' · '+new Date(m.created_at).toLocaleString());
+  h.append(tag);info.style.margin='0';var t=el('p','msg',m.message);t.dir='auto';
+  var acts=el('div','acts'),reply=el('button','main','Reply by email');
+  reply.onclick=function(){location.href='mailto:'+encodeURIComponent(m.email).replace('%40','@')+'?subject='+encodeURIComponent('Re: your message to PawCare');set('replied')};
+  acts.append(reply);
+  [['Mark read','read'],['Archive','archived'],['Spam','spam']].forEach(function(a){var b=el('button','',a[0]);b.onclick=function(){set(a[1])};acts.append(b)});
+  var del=el('button','','Delete'),armed=false;
+  del.onclick=function(){if(!armed){armed=true;del.textContent='Delete permanently?';return}
+    call('DELETE','/admin/messages/'+m.id).then(function(){c.remove();stats()}).catch(fail)};
+  acts.append(del);
+  function set(s){call('PATCH','/admin/messages/'+m.id,{status:s}).then(function(){tag.textContent=s;stats()}).catch(fail)}
+  c.append(h,info,t,acts);return c;
+}
+$('more').onclick=function(){page++;load(false)};
+$('status').onchange=function(){load(true)};
+var timer;$('q').oninput=function(){clearTimeout(timer);timer=setTimeout(function(){load(true)},300)};
+renew().then(open).catch(showAuth);
+})();
+</script>
+</body></html>

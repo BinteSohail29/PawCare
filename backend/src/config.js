@@ -12,8 +12,16 @@ const bool = (v, d = false) =>
   v === undefined ? d : ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase());
 const int = (v, d) => (Number.isFinite(parseInt(v, 10)) ? parseInt(v, 10) : d);
 
+/** Accepts our own name first, then the names the Supabase/Neon integrations set. */
+const databaseUrl =
+  process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || '';
+
 const env = process.env.NODE_ENV || 'development';
-const isProd = env === 'production';
+const isProd = env === 'production' || !!process.env.VERCEL;
+
+function passwordOf(url) {
+  try { return decodeURIComponent(new URL(url).password); } catch { return ''; }
+}
 
 /**
  * In production a missing secret is fatal — an ephemeral key would silently
@@ -22,6 +30,15 @@ const isProd = env === 'production';
 function secret(name) {
   const v = process.env[name];
   if (v && v.length >= 32) return v;
+  // With no explicit value, derive one from the database password. It is
+  // secret, stable across restarts and different per purpose. Changing the
+  // database password signs everyone out, which is what you would want.
+  const dbPassword = passwordOf(databaseUrl);
+  if (dbPassword.length >= 12) {
+    return Buffer.from(
+      crypto.hkdfSync('sha256', dbPassword, 'pawcare', name, 48)
+    ).toString('hex');
+  }
   if (isProd) {
     throw new Error(
       `${name} must be set to at least 32 characters in production. ` +
@@ -37,15 +54,19 @@ const config = {
   isProd,
   port: int(process.env.PORT, 3000),
   host: process.env.HOST || '0.0.0.0',
-  trustProxy: bool(process.env.TRUST_PROXY, false),
+  trustProxy: bool(process.env.TRUST_PROXY, !!process.env.VERCEL),
 
   paths: {
     root,
-    data: process.env.DATA_DIR || path.join(root, 'data'),
-    db: process.env.DB_PATH || path.join(root, 'data', 'pawcare.db'),
     migrations: path.join(root, 'src', 'migrations'),
     seed: process.env.SEED_PATH || path.join(root, 'data', 'seed.json'),
     public: path.join(root, 'public'),
+  },
+
+  database: {
+    url: databaseUrl,
+    caCert: process.env.DATABASE_CA_CERT || '',
+    poolMax: int(process.env.DATABASE_POOL_MAX, 3),
   },
 
   auth: {
@@ -65,8 +86,9 @@ const config = {
   },
 
   cors: {
-    // Comma-separated list, or "*" to reflect any origin (dev default).
-    origins: (process.env.CORS_ORIGINS || '*')
+    // The page and API share an origin, so production needs no list. Add other
+    // sites that may call the API as a comma-separated list. Dev allows any.
+    origins: (process.env.CORS_ORIGINS || (isProd ? '' : '*'))
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean),

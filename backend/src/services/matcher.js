@@ -34,21 +34,21 @@ function confidenceBand(score, matched) {
  * @param {string[]} symptomSlugs
  * @param {object}   opts { limit }
  */
-function match(animalSlug, symptomSlugs, { limit = 20 } = {}) {
+async function match(animalSlug, symptomSlugs, { limit = 20 } = {}) {
   const selected = [...new Set(symptomSlugs.filter(Boolean))];
   if (!selected.length) {
     return { animal: animalSlug, selected: [], matches: [], urgent_present: false, disclaimer: DISCLAIMER };
   }
 
   const animal = animalSlug
-    ? get('SELECT id, slug, name_en, name_ur FROM animals WHERE slug = ?', [animalSlug])
+    ? await get('SELECT id, slug, name_en, name_ur FROM animals WHERE slug = ?', [animalSlug])
     : null;
 
   const placeholders = selected.map(() => '?').join(',');
 
   // One pass: candidate diseases for this animal, with matched-symptom
   // aggregates computed in SQL rather than row-by-row in JS.
-  const rows = all(
+  const rows = await all(
     `SELECT
         v.id, v.slug, v.name_en, v.name_ur, v.urgent,
         v.care_en, v.care_ur, v.vet_advice_en, v.vet_advice_ur,
@@ -63,7 +63,7 @@ function match(animalSlug, symptomSlugs, { limit = 20 } = {}) {
                COUNT(*)                            AS matched,
                SUM(ds.weight)                      AS weighted,
                SUM(s.is_red_flag)                  AS red_flags,
-               group_concat(s.slug, '|')           AS matched_slugs
+               string_agg(s.slug, '|')           AS matched_slugs
           FROM disease_symptoms ds
           JOIN symptoms s ON s.id = ds.symptom_id
          WHERE s.slug IN (${placeholders})
@@ -123,10 +123,10 @@ function match(animalSlug, symptomSlugs, { limit = 20 } = {}) {
     match_count: matches.length,
     matches: trimmed,
     urgent_present: trimmed.some((m) => m.urgent),
-    red_flag_selected: get(
+    red_flag_selected: (await get(
       `SELECT COUNT(*) c FROM symptoms WHERE is_red_flag = 1 AND slug IN (${placeholders})`,
       selected
-    ).c,
+    )).c,
     disclaimer: DISCLAIMER,
   };
 }

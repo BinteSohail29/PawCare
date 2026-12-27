@@ -1,98 +1,119 @@
 'use strict';
 /**
- * Single shared SQLite connection, configured for a web workload:
- *   WAL           concurrent readers while a writer is active
- *   foreign_keys  referential integrity actually enforced
- *   busy_timeout  short waits instead of immediate SQLITE_BUSY
+ * PostgreSQL access (Supabase, Neon, or any Postgres 13+).
  *
- * better-sqlite3 is synchronous, which for a read-mostly content API is a
- * feature: no connection pool, no await noise, and every statement is
- * prepared once and cached.
+ * The rest of the code writes SQL with `?` or `@name` placeholders and calls
+ * all / get / run / insert. Inside tx(), those same calls automatically use
+ * the transaction's connection, so services need no connection argument.
  */
-const fs = require('fs');
-const path = require('path');
-const Database = require('better-sqlite3');
+const { AsyncLocalStorage } = require('async_hooks');
+const { Pool, types } = require('pg');
 const config = require('./config');
 
-fs.mkdirSync(path.dirname(config.paths.db), { recursive: true });
+// COUNT(*) and BIGINT ids arrive as strings by default. Every value here is
+// far below 2^53, so plain numbers are safe and match what clients expect.
+types.setTypeParser(20, Number);
+types.setTypeParser(1700, Number);
 
-const db = new Database(config.paths.db);
-
-db.pragma('journal_mode = WAL');
-db.pragma('synchronous = NORMAL');
-db.pragma('foreign_keys = ON');
-db.pragma('busy_timeout = 5000');
-
-/** Prepared-statement cache keyed by SQL text. */
-const cache = new Map();
-function prep(sql) {
-  let stmt = cache.get(sql);
-  if (!stmt) {
-    stmt = db.prepare(sql);
-    cache.set(sql, stmt);
+let pool;
+function getPool() {
+  if (pool) return pool;
+  if (!config.database.url) {
+    throw new Error('No database configured. Set DATABASE_URL (or POSTGRES_URL).');
   }
-  return stmt;
+  const url = new URL(config.database.url);
+  const local = ['localhost', '127.0.0.1', '::1'].includes(url.hostname) || url.searchParams.has('host');
+  // pg reads sslmode from the URL and would override the options below.
+  url.searchParams.delete('sslmode');
+  url.searchParams.delete('supa');
+
+  pool = new Pool({
+    connectionString: url.toString(),
+    // Serverless instances multiply; the provider's pooler does the real work.
+    max: config.database.poolMax,
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 10_000,
+    // Always encrypted. Set DATABASE_CA_CERT to also verify the certificate.
+    ssl: local ? false
+      : config.database.caCert ? { ca: config.database.caCert }
+        : { rejectUnauthorized: false },
+  });
+  pool.on('error', (err) => console.error('[db] idle connection error:', err.message));
+  return pool;
 }
 
-const all = (sql, params = []) => prep(sql).all(params);
-const get = (sql, params = []) => prep(sql).get(params);
-const run = (sql, params = []) => prep(sql).run(params);
+const txStore = new AsyncLocalStorage();
 
-/** Wrap a function in a transaction. Nested calls reuse the outer one. */
-const tx = (fn) => db.transaction(fn);
+/** Turn `?` / `@name` placeholders into $1..$n. Quoted text is left alone. */
+const compiled = new Map();
+function compile(sql) {
+  let c = compiled.get(sql);
+  if (c) return c;
+  const names = [];
+  let n = 0;
+  const text = sql.replace(/'(?:[^']|'')*'|"[^"]*"|\?|@([a-zA-Z_]\w*)/g, (m, name) => {
+    if (m === '?') return '$' + (++n);
+    if (!name) return m;
+    let i = names.indexOf(name);
+    if (i === -1) i = names.push(name) - 1;
+    return '$' + (i + 1);
+  });
+  c = { text, names };
+  if (compiled.size < 500) compiled.set(sql, c);
+  return c;
+}
 
-/** True when the FTS5 search table exists and is usable. */
-let ftsChecked = false;
-let ftsOk = false;
-function hasFts() {
-  if (!ftsChecked) {
-    try {
-      db.prepare('SELECT count(*) FROM diseases_fts').get();
-      ftsOk = true;
-    } catch {
-      ftsOk = false;
-    }
-    ftsChecked = true;
+function query(sql, params = []) {
+  const { text, names } = compile(sql);
+  const values = Array.isArray(params) ? params : names.map((k) => params[k] ?? null);
+  return (txStore.getStore() || getPool()).query(text, values.map((v) => (v === undefined ? null : v)));
+}
+
+const all = async (sql, params) => (await query(sql, params)).rows;
+const get = async (sql, params) => (await query(sql, params)).rows[0];
+const run = async (sql, params) => ({ changes: (await query(sql, params)).rowCount });
+/** INSERT into a table with an `id` column; resolves to the new id. */
+const insert = async (sql, params) => (await query(sql + ' RETURNING id', params)).rows[0]?.id;
+
+/** Run fn in a transaction. Nested calls reuse the outer one. */
+async function tx(fn) {
+  if (txStore.getStore()) return fn();
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    const result = await txStore.run(client, fn);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
   }
-  return ftsOk;
 }
 
-/** Rebuild the full-text index from the content tables. */
-function rebuildFts() {
-  if (!hasFts()) return 0;
-  const rows = all(`
-    SELECT d.id, d.slug, d.name_en, d.name_ur, d.cause_en, d.cause_ur,
-           (SELECT group_concat(s.name_en, ' ') FROM disease_symptoms ds
-              JOIN symptoms s ON s.id = ds.symptom_id
-             WHERE ds.disease_id = d.id) AS sy_en,
-           (SELECT group_concat(COALESCE(s.name_ur, s.name_en), ' ') FROM disease_symptoms ds
-              JOIN symptoms s ON s.id = ds.symptom_id
-             WHERE ds.disease_id = d.id) AS sy_ur
-      FROM diseases d`);
+/** Execute a multi-statement script exactly as written (migrations). */
+const exec = (sql) => (txStore.getStore() || getPool()).query(sql);
 
-  const wipe = db.prepare('DELETE FROM diseases_fts');
-  const ins = db.prepare(`
-    INSERT INTO diseases_fts
-      (name_en, name_ur, symptoms_en, symptoms_ur, cause_en, cause_ur, slug, disease_id)
-    VALUES (?,?,?,?,?,?,?,?)`);
-
-  db.transaction(() => {
-    wipe.run();
-    for (const r of rows) {
-      ins.run(
-        r.name_en || '', r.name_ur || '',
-        r.sy_en || '', r.sy_ur || '',
-        r.cause_en || '', r.cause_ur || '',
-        r.slug, r.id
-      );
-    }
-  })();
-
-  return rows.length;
+/**
+ * Rebuild the bilingual search text: one lower-cased document per disease
+ * holding names, symptoms and causes in English and Urdu.
+ */
+async function rebuildSearch() {
+  return tx(async () => {
+    await run('DELETE FROM disease_search');
+    const { changes } = await run(`
+      INSERT INTO disease_search (disease_id, doc)
+      SELECT v.id, lower(concat_ws(' ', v.name_en, v.name_ur, v.symptom_names_en,
+                                   v.symptom_names_ur, v.cause_en, v.cause_ur))
+        FROM v_disease_full v`);
+    return changes;
+  });
 }
 
-function close() {
-  try { db.close(); } catch { /* already closed */ }
+async function close() {
+  if (pool) await pool.end().catch(() => {});
+  pool = undefined;
 }
 
-module.exports = { db, all, get, run, tx, prep, hasFts, rebuildFts, close };
+module.exports = { all, get, run, insert, tx, exec, rebuildSearch, close, compile };

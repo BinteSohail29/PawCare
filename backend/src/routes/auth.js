@@ -4,7 +4,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { z } = require('zod');
 const config = require('../config');
-const { get, run } = require('../db');
+const { get, run, insert, tx } = require('../db');
 const auth = require('../middleware/auth');
 const limiters = require('../middleware/ratelimit');
 const audit = require('../services/audit');
@@ -19,6 +19,45 @@ const loginBody = z.object({
   password: z.string().min(8).max(200),
 });
 
+/* ----------------------------------------------------------- first admin -- */
+/**
+ * The very first admin is created with a one-time code that only the database
+ * owner can read (app_meta, key "setup_code"). Once any user exists the code
+ * is gone and this endpoint refuses for good.
+ */
+router.get('/setup', asyncH(async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return ok(res, { needed: (await get('SELECT COUNT(*) c FROM users')).c === 0 });
+}));
+
+router.post('/setup',
+  limiters.auth,
+  validate({
+    body: z.object({
+      code: z.string().trim().toUpperCase().min(8).max(64),
+      email: z.string().trim().toLowerCase().email().max(160),
+      password: z.string().min(10, 'use at least 10 characters').max(200),
+      name: z.string().trim().max(120).optional(),
+    }),
+  }),
+  asyncH(async (req, res) => {
+    const { code, email, password, name } = req.body;
+    const hash = await bcrypt.hash(password, config.auth.bcryptRounds);
+    const id = await tx(async () => {
+      // Deleting the code is the lock: only one request can ever succeed.
+      const used = await run("DELETE FROM app_meta WHERE key = 'setup_code' AND value = ?", [code]);
+      const users = (await get('SELECT COUNT(*) c FROM users')).c;
+      if (!used.changes || users > 0) throw ApiError.forbidden('That setup code is not valid.');
+      return insert(
+        "INSERT INTO users (email, password_hash, name, role) VALUES (?,?,?,'admin')",
+        [email, hash, name || null]
+      );
+    });
+    await audit.log({ userId: id, action: 'auth.setup', entity: 'user', entityId: id, ipHash: ipHashOf(req) });
+    return res.status(201).json({ ok: true, data: { created: true, email } });
+  })
+);
+
 const isLocked = (user) =>
   user.locked_until && new Date(user.locked_until).getTime() > Date.now();
 
@@ -29,7 +68,7 @@ router.post('/login',
   validate({ body: loginBody }),
   asyncH(async (req, res) => {
     const { email, password } = req.body;
-    const user = get('SELECT * FROM users WHERE email = ?', [email]);
+    const user = await get('SELECT * FROM users WHERE email = ?', [email]);
 
     // Same response for "no such user" and "wrong password" so the endpoint
     // cannot be used to enumerate accounts. A dummy compare keeps the timing
@@ -43,7 +82,7 @@ router.post('/login',
         const lock = failed >= config.auth.maxFailedLogins
           ? new Date(Date.now() + config.auth.lockMinutes * 60000).toISOString()
           : null;
-        run('UPDATE users SET failed_logins = ?, locked_until = COALESCE(?, locked_until) WHERE id = ?',
+        await run('UPDATE users SET failed_logins = ?, locked_until = COALESCE(?, locked_until) WHERE id = ?',
           [failed, lock, user.id]);
       }
       throw ApiError.unauthorized('Email or password is incorrect.');
@@ -55,15 +94,15 @@ router.post('/login',
       );
     }
 
-    run(`UPDATE users
+    await run(`UPDATE users
             SET failed_logins = 0, locked_until = NULL,
-                last_login_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+                last_login_at = pc_now()
           WHERE id = ?`, [user.id]);
 
     const accessToken = auth.signAccessToken(user);
-    const refresh = auth.issueRefreshToken(user.id, userAgentOf(req));
+    const refresh = await auth.issueRefreshToken(user.id, userAgentOf(req));
 
-    audit.log({ userId: user.id, action: 'auth.login', entity: 'user', entityId: user.id, ipHash: ipHashOf(req) });
+    await audit.log({ userId: user.id, action: 'auth.login', entity: 'user', entityId: user.id, ipHash: ipHashOf(req) });
 
     res.cookie(config.auth.cookieName, refresh.token, auth.cookieOptions());
     res.set('Cache-Control', 'no-store');
@@ -87,17 +126,17 @@ router.post('/login',
  */
 router.post('/refresh',
   limiters.auth,
-  asyncH((req, res) => {
+  asyncH(async (req, res) => {
     const presented = req.cookies?.[config.auth.cookieName] || req.body?.refresh_token;
-    const row = auth.findRefreshToken(presented);
+    const row = await auth.findRefreshToken(presented);
 
     if (!row || !row.is_active) {
       res.clearCookie(config.auth.cookieName, auth.cookieOptions());
       throw ApiError.unauthorized('Refresh token is invalid or has expired. Please sign in again.');
     }
 
-    auth.revokeRefreshToken(presented);
-    const rotated = auth.issueRefreshToken(row.user_id, userAgentOf(req));
+    await auth.revokeRefreshToken(presented);
+    const rotated = await auth.issueRefreshToken(row.user_id, userAgentOf(req));
     const accessToken = auth.signAccessToken({
       id: row.user_id, email: row.email, role: row.role, name: row.name,
     });
@@ -116,26 +155,26 @@ router.post('/refresh',
 
 /* ---------------------------------------------------------------- logout -- */
 
-router.post('/logout', asyncH((req, res) => {
+router.post('/logout', asyncH(async (req, res) => {
   const presented = req.cookies?.[config.auth.cookieName] || req.body?.refresh_token;
-  auth.revokeRefreshToken(presented);
+  await auth.revokeRefreshToken(presented);
   res.clearCookie(config.auth.cookieName, auth.cookieOptions());
   res.set('Cache-Control', 'no-store');
   return ok(res, { signed_out: true });
 }));
 
 /** Revoke every session for the signed-in user. */
-router.post('/logout-all', auth.requireAuth, asyncH((req, res) => {
-  auth.revokeAllForUser(req.user.id);
+router.post('/logout-all', auth.requireAuth, asyncH(async (req, res) => {
+  await auth.revokeAllForUser(req.user.id);
   res.clearCookie(config.auth.cookieName, auth.cookieOptions());
-  audit.log({ userId: req.user.id, action: 'auth.logout_all', ipHash: ipHashOf(req) });
+  await audit.log({ userId: req.user.id, action: 'auth.logout_all', ipHash: ipHashOf(req) });
   return ok(res, { signed_out_everywhere: true });
 }));
 
 /* -------------------------------------------------------------- profile -- */
 
-router.get('/me', auth.requireAuth, asyncH((req, res) => {
-  const u = get(
+router.get('/me', auth.requireAuth, asyncH(async (req, res) => {
+  const u = await get(
     `SELECT id, email, name, role, last_login_at, created_at FROM users WHERE id = ?`,
     [req.user.id]
   );
@@ -152,16 +191,16 @@ router.post('/change-password',
     }),
   }),
   asyncH(async (req, res) => {
-    const user = get('SELECT * FROM users WHERE id = ?', [req.user.id]);
+    const user = await get('SELECT * FROM users WHERE id = ?', [req.user.id]);
     const valid = await bcrypt.compare(req.body.current_password, user.password_hash);
     if (!valid) throw ApiError.unauthorized('Current password is incorrect.');
 
     const hash = await bcrypt.hash(req.body.new_password, config.auth.bcryptRounds);
-    run('UPDATE users SET password_hash = ? WHERE id = ?', [hash, user.id]);
+    await run('UPDATE users SET password_hash = ? WHERE id = ?', [hash, user.id]);
 
     // Every existing session is invalidated after a password change.
-    auth.revokeAllForUser(user.id);
-    audit.log({ userId: user.id, action: 'auth.password_changed', ipHash: ipHashOf(req) });
+    await auth.revokeAllForUser(user.id);
+    await audit.log({ userId: user.id, action: 'auth.password_changed', ipHash: ipHashOf(req) });
 
     res.clearCookie(config.auth.cookieName, auth.cookieOptions());
     return ok(res, { changed: true, sessions_revoked: true });

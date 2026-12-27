@@ -11,7 +11,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const config = require('../src/config');
-const { get, run } = require('../src/db');
+const { get, run, close } = require('../src/db');
 
 async function main() {
   const [email, passwordArg, ...nameParts] = process.argv.slice(2);
@@ -29,15 +29,15 @@ async function main() {
 
   const name = nameParts.join(' ') || null;
   const hash = await bcrypt.hash(password, config.auth.bcryptRounds);
-  const existing = get('SELECT id FROM users WHERE email = ?', [email.toLowerCase()]);
+  const existing = await get('SELECT id FROM users WHERE email = ?', [email.toLowerCase()]);
 
   if (existing) {
-    run(`UPDATE users SET password_hash = ?, role = 'admin', is_active = 1,
+    await run(`UPDATE users SET password_hash = ?, role = 'admin', is_active = 1,
             failed_logins = 0, locked_until = NULL, name = COALESCE(?, name)
           WHERE id = ?`, [hash, name, existing.id]);
     console.log(`updated existing admin: ${email}`);
   } else {
-    run(`INSERT INTO users (email, password_hash, name, role) VALUES (?,?,?,'admin')`,
+    await run(`INSERT INTO users (email, password_hash, name, role) VALUES (?,?,?,'admin')`,
       [email.toLowerCase(), hash, name]);
     console.log(`created admin: ${email}`);
   }
@@ -48,4 +48,4 @@ async function main() {
   }
 }
 
-main();
+main().catch((err) => { console.error(err.message); process.exitCode = 1; }).finally(close);

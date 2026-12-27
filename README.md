@@ -12,7 +12,7 @@ with a live map, and a contact form.
 
 ```
 index.html     the complete public site — one self-contained file
-backend/       optional Node + Express + SQLite API (see backend/README.md)
+backend/       Node + Express + PostgreSQL API and admin inbox (see backend/README.md)
 ```
 
 `index.html` needs no build step, no server and no sign-in. Open it in any
@@ -82,7 +82,7 @@ Location works on `localhost` and on https, not on a plain `file://` path.
 
 ## Optional backend
 
-`backend/` is a full REST API — SQLite schema, bilingual full-text search,
+`backend/` is a full REST API — PostgreSQL schema, bilingual search,
 server-side symptom matching, a vet directory, a contact inbox, JWT auth and
 an admin API. The public site does not need it.
 

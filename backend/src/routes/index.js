@@ -2,7 +2,7 @@
 /** Mounts every API router under /api. */
 const express = require('express');
 const config = require('../config');
-const { get, hasFts } = require('../db');
+const { get } = require('../db');
 const { ok, asyncH } = require('../utils/http');
 
 const router = express.Router();
@@ -13,9 +13,9 @@ const router = express.Router();
  * Liveness plus a real database round-trip, so a load balancer learns about a
  * broken data layer rather than just a listening socket.
  */
-router.get('/health', asyncH((_req, res) => {
+router.get('/health', asyncH(async (_req, res) => {
   const started = process.hrtime.bigint();
-  const dbRow = get('SELECT COUNT(*) c FROM diseases');
+  const dbRow = await get('SELECT COUNT(*) c FROM diseases');
   const dbMs = Number(process.hrtime.bigint() - started) / 1e6;
 
   return ok(res, {
@@ -26,17 +26,17 @@ router.get('/health', asyncH((_req, res) => {
       reachable: true,
       diseases: dbRow.c,
       query_ms: Number(dbMs.toFixed(2)),
-      full_text_search: hasFts(),
+      full_text_search: true,
     },
     timestamp: new Date().toISOString(),
   });
 }));
 
 /** GET /api/version — build and content identity. */
-router.get('/version', asyncH((_req, res) => ok(res, {
+router.get('/version', asyncH(async (_req, res) => ok(res, {
   api: require('../../package.json').version,
   node: process.version,
-  content_version: (get('SELECT value FROM app_meta WHERE key = ?', ['content_version']) || {}).value || null,
+  content_version: (await get('SELECT value FROM app_meta WHERE key = ?', ['content_version']) || {}).value || null,
 })));
 
 router.use(require('./content'));
