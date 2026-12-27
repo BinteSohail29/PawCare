@@ -661,13 +661,39 @@ setLang(sl);requestAnimationFrame(()=>requestAnimationFrame(()=>$("#grp").classL
     });
   }
 
+  /**
+   * Clinics across Pakistan, saved with the site at each deployment. Filtered
+   * here in the browser, so results are instant and the visitor's position is
+   * sent nowhere. Hosts without the file simply use the live lookup.
+   */
+  var saved = null;
+  function savedClinics() {
+    if (!saved) {
+      saved = fetch('clinics-pk.json').then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).catch(function () { return { elements: [] }; });
+    }
+    return saved;
+  }
+
+  function findClinics() {
+    return savedClinics().then(function (data) {
+      var near = data.elements.filter(function (e) {
+        return haversineKm(state.lat, state.lng, e.lat, e.lon) <= state.radiusKm;
+      });
+      return near.length ? { elements: near }
+        : askOverpass(overpassQuery(state.lat, state.lng, state.radiusKm * 1000));
+    });
+  }
+
   function search() {
     if (state.lat == null) return;
 
     status(t('Searching for veterinary clinics nearby…', 'قریبی ویٹرنری کلینک تلاش کیے جا رہے ہیں…'));
     ui.results.innerHTML = '';
 
-    askOverpass(overpassQuery(state.lat, state.lng, state.radiusKm * 1000))
+    findClinics()
       .then(function (data) {
         var items = (data && data.elements ? data.elements : []).map(function (e) {
           var lat = e.lat != null ? e.lat : (e.center && e.center.lat);
