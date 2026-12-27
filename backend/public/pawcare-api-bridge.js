@@ -300,7 +300,12 @@
   function attachTelemetry() {
     if (!CFG.telemetry) return;
 
-    PawCareAPI.track('page_view', { ref: document.referrer || undefined });
+    // A shared link can name where it was shared: ?utm_source=linkedin
+    var campaign = null;
+    try { campaign = new URLSearchParams(location.search).get('utm_source'); } catch (e) { /* old browser */ }
+    PawCareAPI.track('page_view', {
+      ref: campaign ? ('utm:' + campaign).slice(0, 255) : (document.referrer || '').slice(0, 255) || undefined
+    });
 
     // Language switches: watch the attribute the page itself sets.
     try {

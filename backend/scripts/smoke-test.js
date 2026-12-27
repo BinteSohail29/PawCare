@@ -173,6 +173,9 @@ function check(name, condition, detail) {
   const event = await call('POST', '/api/events', {
     body: { type: 'page_view', path: '/smoke', lang: 'en' },
   });
+  for (const [who, ref] of [['a', 'https://www.linkedin.com/feed'], ['b', 'utm:linkedin'], ['c', 'https://www.google.com/search']]) {
+    await call('POST', '/api/events', { body: { type: 'page_view', ref, visitor_id: 'smoke-' + who, lang: 'en' } });
+  }
   check('analytics event is recorded', event.json?.data?.recorded === true);
 
   const badEvent = await call('POST', '/api/events', { body: { type: 'not_a_real_event' } });
@@ -206,6 +209,10 @@ function check(name, condition, detail) {
     const stats = await call('GET', '/api/admin/stats', { token });
     check('admin stats load', stats.status === 200 && stats.json?.data?.content?.diseases === 26,
       'got ' + stats.status);
+    const v = stats.json?.data?.analytics?.visitors;
+    check('admin stats include visitors by day', v?.by_day?.[0]?.count >= 1 && /^\d{4}-\d\d-\d\d$/.test(v.by_day[0].day));
+    check('LinkedIn visits are recognised', v?.by_source?.some((s) => s.source === 'linkedin' && s.count >= 2),
+      JSON.stringify(v?.by_source));
     check('admin stats include the inbox', typeof stats.json?.data?.inbox?.total === 'number');
 
     const inbox = await call('GET', '/api/admin/messages?status=any&limit=5', { token });

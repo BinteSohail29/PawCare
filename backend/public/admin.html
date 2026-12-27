@@ -23,6 +23,8 @@ form button.main{width:100%;margin-top:18px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--dim);font-size:14px}
 .stats b{display:block;font-size:24px;color:var(--text);font-variant-numeric:tabular-nums}
+.report{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:18px}.report .card{margin:0}
+.report table{width:100%;border-collapse:collapse;font-size:15px}.report td{padding:5px 0}.report td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.bar>*{width:auto;flex:1 1 160px}
 .meta{color:var(--dim);font-size:14px;overflow-wrap:anywhere}.msg{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.tag{color:var(--gold)}.err{color:var(--bad);min-height:24px;margin:10px 0 0}
@@ -42,8 +44,10 @@ form button.main{width:100%;margin-top:18px}
   </form>
 </section>
 <section id="app" hidden>
-  <header><h1>PawCare inbox</h1><button id="out">Sign out</button></header>
+  <header><h1>PawCare admin</h1><button id="out">Sign out</button></header>
   <div class="stats" id="stats"></div>
+  <div class="report" id="report"></div>
+  <h2>Messages</h2>
   <div class="bar">
     <select id="status" aria-label="Show messages">
       <option value="any">All messages</option><option value="new">New</option><option value="read">Read</option>
@@ -102,9 +106,19 @@ function stats(){
     var d=j.data,by={};d.inbox.by_status.forEach(function(r){by[r.status]=r.count});
     var box=$('stats');box.textContent='';
     [['New messages',by.new||0],['All messages',d.inbox.total],['Visitors, 30 days',d.analytics.totals.unique_visitors],
-     ['Symptom checks, 30 days',d.analytics.totals.symptom_checks]].forEach(function(p){
+     ['Came back another day',d.analytics.visitors.returning],['Symptom checks, 30 days',d.analytics.totals.symptom_checks]].forEach(function(p){
       var c=el('div','',p[0]);c.prepend(el('b','',p[1].toLocaleString()));box.append(c)});
+    var v=d.analytics.visitors,rep=$('report');rep.textContent='';
+    table(rep,'Visitors by day',v.by_day.map(function(r){return[new Date(r.day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}),r.count]}));
+    table(rep,'Where they came from',v.by_source.map(function(r){return[r.source==='direct'?'Direct or unknown':r.source==='linkedin'?'LinkedIn':r.source,r.count]}));
+    table(rep,'Most opened diseases',d.analytics.top_diseases.filter(function(r){return r.view_count>0}).slice(0,10).map(function(r){return[r.name_en,r.view_count]}));
   }).catch(fail);
+}
+function table(box,title,rows){
+  var c=el('section','card');c.append(el('h2','',title));
+  if(!rows.length)c.append(el('p','meta','Nothing yet.'));
+  else{var t=el('table');rows.forEach(function(r){var tr=el('tr');tr.append(el('td','',r[0]),el('td','',Number(r[1]).toLocaleString()));t.append(tr)});c.append(t)}
+  box.append(c);
 }
 function fail(e){if(e.status===401)return showAuth();$('appErr').textContent=e.message}
 function load(fresh){

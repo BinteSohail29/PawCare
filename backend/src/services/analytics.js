@@ -57,11 +57,38 @@ async function recordSymptomCheck({ animalSlug, symptomSlugs, result, lang, visi
   );
 }
 
+/** Readable name of where a visit came from: the shared link's own tag, else the referring site. */
+const SOURCE = `CASE
+  WHEN ref IS NULL OR ref = '' THEN 'direct'
+  WHEN ref ILIKE '%linkedin%' OR ref ILIKE '%lnkd.in%' THEN 'linkedin'
+  WHEN ref LIKE 'utm:%' THEN lower(substr(ref, 5))
+  ELSE COALESCE(regexp_replace(lower(substring(ref from '^[a-z-]+://([^/:#]+)')), '^www\\.', ''), 'other')
+END`;
+
+async function visitors(since) {
+  const uniq = 'COUNT(DISTINCT visitor_id)';
+  const where = 'visitor_id IS NOT NULL AND created_at > pc_ago(?)';
+  return {
+    by_day: await all(
+      `SELECT to_char(created_at::timestamptz AT TIME ZONE 'Asia/Karachi', 'YYYY-MM-DD') AS "day", ${uniq} count
+         FROM page_events WHERE ${where} GROUP BY "day" ORDER BY "day" DESC LIMIT 14`, [since]),
+    by_source: await all(
+      `SELECT ${SOURCE} AS source, ${uniq} count FROM page_events
+        WHERE ${where} AND event_type = 'page_view'
+        GROUP BY source ORDER BY count DESC, source LIMIT 10`, [since]),
+    returning: (await get(
+      `SELECT COUNT(*) c FROM (
+         SELECT visitor_id FROM page_events WHERE ${where}
+          GROUP BY visitor_id HAVING COUNT(DISTINCT substr(created_at,1,10)) > 1) v`, [since])).c,
+  };
+}
+
 async function dashboard({ days = 30 } = {}) {
   const since = `-${Math.max(1, Math.min(365, days))} day`;
 
   return {
     window_days: days,
+    visitors: await visitors(since),
     totals: {
       events: (await get(`SELECT COUNT(*) c FROM page_events WHERE created_at > pc_ago(?)`, [since])).c,
       symptom_checks: (await get(`SELECT COUNT(*) c FROM symptom_checks WHERE created_at > pc_ago(?)`, [since])).c,
