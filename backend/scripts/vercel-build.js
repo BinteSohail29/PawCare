@@ -16,12 +16,28 @@ function buildSite() {
   const at = html.toLowerCase().lastIndexOf('</head>');
   if (at === -1) throw new Error('index.html has no </head>');
   // The bridge must exist before the page's own script asks for its database.
-  const tag = `<script src="/pawcare-api-bridge.js"></script>
+  // Search results and shared links take their text and picture from here.
+  const site = 'https://' + (process.env.VERCEL_PROJECT_PRODUCTION_URL || 'pawcare-kappa-six.vercel.app');
+  const about = 'Spot early signs of disease in pets and farm animals, learn safe first care, ' +
+    'and find a vet near you. Free, in English and Urdu.';
+  const title = 'PawCare – Animal Health & Care'.replace('&', '&amp;');
+  const tag = `<meta name="description" content="${about}">
+<link rel="canonical" href="${site}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PawCare">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${about}">
+<meta property="og:url" content="${site}/">
+<meta property="og:image" content="${site}/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/pawcare-api-bridge.js"></script>
 `;
   fs.rmSync(dist, { recursive: true, force: true });
   fs.mkdirSync(dist, { recursive: true });
   fs.writeFileSync(path.join(dist, 'index.html'), html.slice(0, at) + tag + html.slice(at));
-  for (const f of ['pawcare-api-bridge.js', 'admin.html']) {
+  for (const f of ['pawcare-api-bridge.js', 'admin.html', 'share.jpg']) {
     fs.copyFileSync(path.join(pub, f), path.join(dist, f));
   }
   console.log('[build] site written to dist/');
