@@ -36,7 +36,8 @@ const csp = {
              'https://unpkg.com'],
     // Our own API, plus the two Overpass endpoints the vet finder queries
     // for live clinic data.
-    connectSrc: ["'self'", 'https://overpass-api.de', 'https://overpass.kumi.systems'],
+    connectSrc: ["'self'", 'https://overpass-api.de', 'https://overpass.kumi.systems',
+                 'https://overpass.private.coffee'],
     // The vet finder links out to map providers in a new tab.
     ...(config.isProd ? { upgradeInsecureRequests: [] } : {}),
   },

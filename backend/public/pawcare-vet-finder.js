@@ -23,8 +23,9 @@
   /* ------------------------------------------------------------ config -- */
 
   var OVERPASS = [
-    'https://overpass-api.de/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass-api.de/api/interpreter',
   ];
 
   var DEFAULT_RADIUS_KM = 15;
@@ -381,33 +382,39 @@
   /* ----------------------------------------------------------- search -- */
 
   function overpassQuery(lat, lng, radiusM) {
-    return '[out:json][timeout:25];(' +
-      'node["amenity"="veterinary"](around:' + radiusM + ',' + lat + ',' + lng + ');' +
-      'way["amenity"="veterinary"](around:' + radiusM + ',' + lat + ',' + lng + ');' +
-      'node["healthcare"="veterinary"](around:' + radiusM + ',' + lat + ',' + lng + ');' +
-      'way["healthcare"="veterinary"](around:' + radiusM + ',' + lat + ',' + lng + ');' +
-      ');out center tags;';
+    return '[out:json][timeout:20];nwr["amenity"="veterinary"](around:' +
+      radiusM + ',' + lat + ',' + lng + ');out center tags;';
   }
 
-  function askOverpass(query, index) {
-    index = index || 0;
-    if (index >= OVERPASS.length) return Promise.reject(new Error('no endpoint answered'));
+  /**
+   * These are free, shared servers that turn many requests away with an
+   * instant "busy". Asking again a moment later usually works, so this goes
+   * round the list until one answers or the time is up.
+   */
+  function askOverpass(query, attempt, startedAt) {
+    attempt = attempt || 0;
+    startedAt = startedAt || Date.now();
 
     var controller = window.AbortController ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
 
-    return fetch(OVERPASS[index], {
+    return fetch(OVERPASS[attempt % OVERPASS.length], {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'data=' + encodeURIComponent(query),
       signal: controller ? controller.signal : undefined,
     }).then(function (res) {
-      if (timer) clearTimeout(timer);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
-    }).catch(function () {
+    }).then(function (data) {
       if (timer) clearTimeout(timer);
-      return askOverpass(query, index + 1);
+      return data;
+    }, function () {
+      if (timer) clearTimeout(timer);
+      if (attempt >= 14 || Date.now() - startedAt > 25000) throw new Error('no endpoint answered');
+      return new Promise(function (next) {
+        setTimeout(next, attempt % OVERPASS.length === OVERPASS.length - 1 ? 1000 : 150);
+      }).then(function () { return askOverpass(query, attempt + 1, startedAt); });
     });
   }
 
