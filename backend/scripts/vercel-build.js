@@ -28,11 +28,11 @@ function buildSite() {
 }
 
 async function updateDatabase() {
-  const config = require('../src/config');
   if (process.env.VERCEL && process.env.VERCEL_ENV !== 'production') {
     return console.log('[build] preview deployment: database left alone');
   }
-  if (!config.database.url) {
+  // Checked before loading the config, which refuses to run without secrets.
+  if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) {
     return console.warn('[build] no database connected yet: the site works, /api does not');
   }
   const { get, close } = require('../src/db');
