@@ -436,22 +436,29 @@
 
   function findClinics() {
     return savedClinics().then(function (data) {
+      var covered = false;
       var near = data.elements.filter(function (e) {
-        return haversineKm(state.lat, state.lng, e.lat, e.lon) <= state.radiusKm;
+        var km = haversineKm(state.lat, state.lng, e.lat, e.lon);
+        if (km < 250) covered = true;
+        return km <= state.radiusKm;
       });
-      return near.length ? { elements: near }
+      // Where the saved list applies, "none nearby" is an answer in itself.
+      return covered ? { elements: near }
         : askOverpass(overpassQuery(state.lat, state.lng, state.radiusKm * 1000));
     });
   }
 
+  var searchTurn = 0;
   function search() {
     if (state.lat == null) return;
 
     status(t('Searching for veterinary clinics nearby…', 'قریبی ویٹرنری کلینک تلاش کیے جا رہے ہیں…'));
     ui.results.innerHTML = '';
 
+    var turn = ++searchTurn;
     findClinics()
       .then(function (data) {
+        if (turn !== searchTurn) return; // a newer search has started
         var items = (data && data.elements ? data.elements : []).map(function (e) {
           var lat = e.lat != null ? e.lat : (e.center && e.center.lat);
           var lng = e.lon != null ? e.lon : (e.center && e.center.lon);
@@ -474,6 +481,7 @@
         renderResults();
       })
       .catch(function () {
+        if (turn !== searchTurn) return;
         state.results = [];
         renderResults(true);
       });
