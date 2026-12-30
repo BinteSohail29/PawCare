@@ -28,6 +28,11 @@ async function record({ type, path, ref, lang, entity, entityId, visitorId, ipHa
       ipHash || null,
     ]
   );
+  // The page reports the name it showed, in either language; pages of their
+  // own report the slug. Without this the admin's "most opened" list stays empty.
+  if (type === 'disease_view' && path && entityId) {
+    await run('UPDATE diseases SET view_count = view_count + 1 WHERE ? IN (slug, name_en, name_ur)', [String(entityId)]);
+  }
   return { recorded: true };
 }
 

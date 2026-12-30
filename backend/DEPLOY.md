@@ -21,6 +21,30 @@ Check it: `https://<your-site>/api/health` should say `"status":"ok"`.
 - Changing the database password signs every admin out.
 - The free Vercel plan is for non-commercial sites.
 
+- Every deployment writes `/diseases/<slug>` and `/ur/diseases/<slug>` from the
+  database, plus `sitemap.xml` and `robots.txt`. After editing a disease through
+  the admin API, redeploy to refresh its pages. Addresses follow the project's
+  production domain.
+
+## Lost the only admin login
+
+In Supabase, open the SQL editor. First look at who has an account:
+
+```sql
+select email, role, created_at, last_login_at from users;
+```
+
+If the only account listed is yours, this removes it and prints a new one-time
+code. Messages and visitor history stay. Then use the code at `/admin.html`.
+
+```sql
+delete from users;
+insert into app_meta (key, value)
+values ('setup_code', upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16)))
+on conflict (key) do update set value = excluded.value
+returning value;
+```
+
 ## Back up
 
 ```bash
