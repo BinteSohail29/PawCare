@@ -10,6 +10,14 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const dist = path.join(root, 'dist');
 const pub = path.join(root, 'public');
+const { buildPages, fromSeed, fromDatabase } = require('./build-pages');
+
+// Follows the project's own domain as soon as one is connected in Vercel.
+const site = 'https://' + (process.env.VERCEL_PROJECT_PRODUCTION_URL || 'pawcare-kappa-six.vercel.app');
+
+function writePages(content, source) {
+  console.log(`[build] ${buildPages({ dist, site, content })} disease pages written from the ${source}`);
+}
 
 function buildSite() {
   const html = fs.readFileSync(path.join(root, '..', 'index.html'), 'utf8');
@@ -17,7 +25,6 @@ function buildSite() {
   if (at === -1) throw new Error('index.html has no </head>');
   // The bridge must exist before the page's own script asks for its database.
   // Search results and shared links take their text and picture from here.
-  const site = 'https://' + (process.env.VERCEL_PROJECT_PRODUCTION_URL || 'pawcare-kappa-six.vercel.app');
   const about = 'Spot early signs of disease in pets and farm animals, learn safe first care, ' +
     'and find a vet near you. Free, in English and Urdu.';
   const title = 'PawCare – Animal Health & Care'.replace('&', '&amp;');
@@ -36,11 +43,19 @@ function buildSite() {
 `;
   fs.rmSync(dist, { recursive: true, force: true });
   fs.mkdirSync(dist, { recursive: true });
-  fs.writeFileSync(path.join(dist, 'index.html'), html.slice(0, at) + tag + html.slice(at));
+  // Plain links, so visitors and search engines can reach the disease pages.
+  const links = '<br><a href="/diseases" style="color:inherit">All disease pages</a> · ' +
+    '<a href="/ur/diseases" lang="ur" style="color:inherit">بیماریوں کے صفحات</a>';
+  const out = html.slice(0, at) + tag + html.slice(at);
+  const foot = out.lastIndexOf('</footer>');
+  if (foot === -1) throw new Error('index.html has no </footer>');
+  fs.writeFileSync(path.join(dist, 'index.html'), out.slice(0, foot) + links + out.slice(foot));
   for (const f of ['pawcare-api-bridge.js', 'admin.html', 'share.jpg']) {
     fs.copyFileSync(path.join(pub, f), path.join(dist, f));
   }
   console.log('[build] site written to dist/');
+  // Always present, even without a database; replaced below by the live content.
+  writePages(fromSeed(require('../data/seed.json')), 'seed file');
 }
 
 const OVERPASS = [
@@ -104,13 +119,16 @@ async function updateDatabase() {
   if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) {
     return console.warn('[build] no database connected yet: the site works, /api does not');
   }
-  const { get, run, close } = require('../src/db');
+  const { all, get, run, close } = require('../src/db');
   try {
     await require('../src/seed/migrate').migrate();
     // Seeding again would undo edits made through the admin API, so it runs
     // only on an empty database.
     if ((await get('SELECT COUNT(*) c FROM diseases')).c === 0) await require('../src/seed/seed').seed();
     else console.log('[build] content already loaded');
+    // Start clean, so a disease taken offline in the database loses its pages.
+    for (const dir of ['diseases', 'ur']) fs.rmSync(path.join(dist, dir), { recursive: true, force: true });
+    writePages(await fromDatabase({ all }), 'database');
     await buildClinics({ get, run });
   } finally { await close(); }
 }
