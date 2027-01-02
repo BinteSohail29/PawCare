@@ -47,6 +47,8 @@ form button.main{width:100%;margin-top:18px}
   <header><h1>PawCare admin</h1><button id="out">Sign out</button></header>
   <div class="stats" id="stats"></div>
   <div class="report" id="report"></div>
+  <h2>Visitor feedback</h2>
+  <div id="feedback"></div>
   <h2>Messages</h2>
   <div class="bar">
     <select id="status" aria-label="Show messages">
@@ -100,7 +102,21 @@ $('authForm').onsubmit=function(ev){
 };
 $('out').onclick=function(){call('POST','/auth/logout',{}).catch(function(){}).then(showAuth)};
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
-function open(){$('auth').hidden=true;$('app').hidden=false;stats();load(true)}
+function open(){$('auth').hidden=true;$('app').hidden=false;stats();feedback();load(true)}
+function feedback(){
+  call('GET','/admin/feedback').then(function(j){
+    var t=j.data.totals,box=$('feedback');box.textContent='';
+    box.append(el('p','meta',t.total?t.helpful+' of '+t.total+' said PawCare was helpful. '+t.suggestions+' wrote a suggestion.':'No feedback yet.'));
+    if(j.data.not_helpful_pages.length){var rep=el('div','report');table(rep,'Pages marked not helpful',j.data.not_helpful_pages.map(function(r){return[r.page,r.count]}));box.append(rep)}
+    j.data.items.forEach(function(f){
+      var c=el('article','card'),m=el('p','msg',f.message);m.dir='auto';m.style.marginTop='0';
+      var acts=el('div','acts'),del=el('button','','Delete'),armed=false;
+      del.onclick=function(){if(!armed){armed=true;del.textContent='Delete permanently?';return}
+        call('DELETE','/admin/feedback/'+f.id).then(feedback).catch(fail)};
+      acts.append(del);
+      c.append(m,el('p','meta',(f.helpful?'Helpful':'Not helpful')+' · '+(f.page||'/')+' · '+new Date(f.created_at).toLocaleString()),acts);box.append(c)});
+  }).catch(fail);
+}
 function stats(){
   call('GET','/admin/stats').then(function(j){
     var d=j.data,by={};d.inbox.by_status.forEach(function(r){by[r.status]=r.count});

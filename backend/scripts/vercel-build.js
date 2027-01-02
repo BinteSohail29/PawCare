@@ -6,6 +6,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const root = path.join(__dirname, '..');
 const dist = path.join(root, 'dist');
@@ -15,47 +16,70 @@ const { buildPages, fromSeed, fromDatabase } = require('./build-pages');
 // Follows the project's own domain as soon as one is connected in Vercel.
 const site = 'https://' + (process.env.VERCEL_PROJECT_PRODUCTION_URL || 'pawcare-kappa-six.vercel.app');
 
-function writePages(content, source) {
-  console.log(`[build] ${buildPages({ dist, site, content })} disease pages written from the ${source}`);
+const TITLE = 'PawCare: pet and farm animal diseases, signs and vet finder (English, Urdu)';
+const ABOUT = 'Spot early signs of disease in pets and farm animals, learn safe first care, ' +
+  'and find a vet near you. Free, in English and Urdu.';
+
+/** Replaces text that must be there exactly once, so a changed page fails loudly. */
+function swap(html, from, to) {
+  if (html.split(from).length !== 2) throw new Error('index.html: expected exactly one ' + from.slice(0, 60));
+  return html.replace(from, () => to);
 }
 
-function buildSite() {
-  const html = fs.readFileSync(path.join(root, '..', 'index.html'), 'utf8');
-  const at = html.toLowerCase().lastIndexOf('</head>');
-  if (at === -1) throw new Error('index.html has no </head>');
+/** The home page: index.html plus what search engines and sharing need. */
+function buildHome(diseases) {
+  let html = fs.readFileSync(path.join(root, '..', 'index.html'), 'utf8');
+
+  // The hero photo is most of the page's weight. As a file it loads beside the
+  // text instead of before it, and the browser keeps it for the next visit.
+  const photo = html.match(/url\(data:image\/jpeg;base64,([A-Za-z0-9+/=]+)\)/);
+  if (!photo) throw new Error('index.html has no embedded hero photo');
+  const bytes = Buffer.from(photo[1], 'base64');
+  const hero = `/hero-${crypto.createHash('sha1').update(bytes).digest('hex').slice(0, 10)}.jpg`;
+  fs.writeFileSync(path.join(dist, hero), bytes);
+  html = swap(html, photo[0], `url(${hero})`);
+
+  html = swap(html, '<title>PawCare – Animal Health & Care</title>', `<title>${TITLE}</title>`);
+  // Plain links that exist before any script runs. The page's own script
+  // replaces them with its cards.
+  html = swap(html, '<div class="grid" id="list"></div>', '<div class="grid" id="list">' +
+    diseases.map((d) => `<a class="glass card" href="/diseases/${d.slug}">${d.name_en.replace(/&/g, '&amp;')}</a>`).join('') + '</div>');
+  const a = (href, text, more = '') => `<a href="${href}" style="color:inherit"${more}>${text}</a>`;
+  html = swap(html, '</footer>', '<br>' + [a('/diseases', 'All disease pages'), a('/ur/diseases', 'بیماریوں کے صفحات', ' lang="ur"'),
+    a('/about', 'About'), a('/privacy', 'Privacy'), a('#feedback', 'Give feedback', ' id="feedback-link"')].join(' · ') + '</footer>');
+
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': site + '/#org', name: 'PawCare', url: site + '/', logo: site + '/share.jpg', description: ABOUT },
+    { '@type': 'WebSite', name: 'PawCare', url: site + '/', inLanguage: ['en', 'ur'], description: ABOUT, publisher: { '@id': site + '/#org' } },
+  ] };
   // The bridge must exist before the page's own script asks for its database.
-  // Search results and shared links take their text and picture from here.
-  const about = 'Spot early signs of disease in pets and farm animals, learn safe first care, ' +
-    'and find a vet near you. Free, in English and Urdu.';
-  const title = 'PawCare – Animal Health & Care'.replace('&', '&amp;');
-  const tag = `<meta name="description" content="${about}">
+  return swap(html, '</head>', `<meta name="description" content="${ABOUT}">
 <link rel="canonical" href="${site}/">
+<link rel="preload" as="image" href="${hero}" fetchpriority="high">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PawCare">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${about}">
+<meta property="og:title" content="PawCare – Animal Health &amp; Care">
+<meta property="og:description" content="${ABOUT}">
 <meta property="og:url" content="${site}/">
 <meta property="og:image" content="${site}/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/pawcare-api-bridge.js"></script>
-`;
+<script src="/pawcare-feedback.js" defer></script>
+</head>`);
+}
+
+/** Writes every page from one set of content. */
+function writeSite(content, source) {
   fs.rmSync(dist, { recursive: true, force: true });
   fs.mkdirSync(dist, { recursive: true });
-  // Plain links, so visitors and search engines can reach the disease pages.
-  const links = '<br><a href="/diseases" style="color:inherit">All disease pages</a> · ' +
-    '<a href="/ur/diseases" lang="ur" style="color:inherit">بیماریوں کے صفحات</a>';
-  const out = html.slice(0, at) + tag + html.slice(at);
-  const foot = out.lastIndexOf('</footer>');
-  if (foot === -1) throw new Error('index.html has no </footer>');
-  fs.writeFileSync(path.join(dist, 'index.html'), out.slice(0, foot) + links + out.slice(foot));
-  for (const f of ['pawcare-api-bridge.js', 'admin.html', 'share.jpg']) {
+  fs.writeFileSync(path.join(dist, 'index.html'), buildHome(content.diseases));
+  for (const f of ['pawcare-api-bridge.js', 'pawcare-feedback.js', 'admin.html', 'share.jpg']) {
     fs.copyFileSync(path.join(pub, f), path.join(dist, f));
   }
-  console.log('[build] site written to dist/');
-  // Always present, even without a database; replaced below by the live content.
-  writePages(fromSeed(require('../data/seed.json')), 'seed file');
+  console.log(`[build] home page and ${buildPages({ dist, site, content })} pages written from the ${source}`);
 }
 
 const OVERPASS = [
@@ -126,12 +150,12 @@ async function updateDatabase() {
     // only on an empty database.
     if ((await get('SELECT COUNT(*) c FROM diseases')).c === 0) await require('../src/seed/seed').seed();
     else console.log('[build] content already loaded');
-    // Start clean, so a disease taken offline in the database loses its pages.
-    for (const dir of ['diseases', 'ur']) fs.rmSync(path.join(dist, dir), { recursive: true, force: true });
-    writePages(await fromDatabase({ all }), 'database');
+    // Again from the live content, so edits show and a disease taken offline loses its page.
+    writeSite(await fromDatabase({ all }), 'database');
     await buildClinics({ get, run });
   } finally { await close(); }
 }
 
-(async () => { buildSite(); await updateDatabase(); })()
+// The seed copy comes first, so the site is complete even without a database.
+(async () => { writeSite(fromSeed(require('../data/seed.json')), 'seed file'); await updateDatabase(); })()
   .catch((err) => { console.error('[build] failed:', err.message); process.exit(1); });

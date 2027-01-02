@@ -101,6 +101,8 @@ const config = {
     generalMax: int(process.env.RL_GENERAL_MAX, 240),
     contactWindowMin: int(process.env.RL_CONTACT_WINDOW_MIN, 60),
     contactMax: int(process.env.RL_CONTACT_MAX, 5),
+    feedbackWindowMin: int(process.env.RL_FEEDBACK_WINDOW_MIN, 60),
+    feedbackMax: int(process.env.RL_FEEDBACK_MAX, 12),
     authWindowMin: int(process.env.RL_AUTH_WINDOW_MIN, 15),
     authMax: int(process.env.RL_AUTH_MAX, 10),
     eventsWindowMin: int(process.env.RL_EVENTS_WINDOW_MIN, 1),

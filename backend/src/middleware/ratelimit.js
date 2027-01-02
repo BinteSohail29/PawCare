@@ -63,6 +63,11 @@ module.exports = {
     windowMin: L.contactWindowMin, max: L.contactMax,
     message: 'You have sent several messages already. Please try again later.',
   }),
+  feedback: make({
+    shared: 'feedback',
+    windowMin: L.feedbackWindowMin, max: L.feedbackMax,
+    message: 'Thank you, we already have your feedback. Please try again later.',
+  }),
   auth: make({
     shared: 'auth',
     windowMin: L.authWindowMin, max: L.authMax, skipSuccess: true,

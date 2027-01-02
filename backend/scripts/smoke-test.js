@@ -178,6 +178,12 @@ function check(name, condition, detail) {
   }
   check('analytics event is recorded', event.json?.data?.recorded === true);
 
+  const fb = { submission: 'smoke-' + Date.now() + '-abcdefgh', helpful: false, page: '/diseases/rabies', lang: 'en' };
+  check('feedback vote is accepted', (await call('POST', '/api/feedback', { body: fb })).status === 200);
+  check('a suggestion can be added to the vote', (await call('POST', '/api/feedback', { body: { ...fb, message: 'Smoke test suggestion' } })).status === 200);
+  check('feedback without an answer is rejected', (await call('POST', '/api/feedback', { body: { submission: fb.submission } })).status >= 400);
+  check('feedback list needs a token', (await call('GET', '/api/admin/feedback')).status === 401);
+
   const badEvent = await call('POST', '/api/events', { body: { type: 'not_a_real_event' } });
   check('unknown event type is rejected', badEvent.status === 400, 'got ' + badEvent.status);
 

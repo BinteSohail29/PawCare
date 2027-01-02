@@ -21,10 +21,15 @@ Check it: `https://<your-site>/api/health` should say `"status":"ok"`.
 - Changing the database password signs every admin out.
 - The free Vercel plan is for non-commercial sites.
 
-- Every deployment writes `/diseases/<slug>` and `/ur/diseases/<slug>` from the
-  database, plus `sitemap.xml` and `robots.txt`. After editing a disease through
-  the admin API, redeploy to refresh its pages. Addresses follow the project's
-  production domain.
+- Every deployment writes a page per disease and per animal in English and
+  Urdu, plus About, Privacy, `sitemap.xml`, `robots.txt` and `llms.txt`. Short
+  disease text comes from the database, longer guides and their sources from
+  `data/articles.js`. Redeploy after editing a disease through the admin API.
+  Addresses follow the project's production domain.
+- The Privacy page (`data/site-pages.js`) describes what the code stores and
+  which outside services it uses. Update it before adding ads or a new service.
+- Visitor feedback arrives in `/admin.html`. The smoke test leaves one sample
+  answer behind, so do not run it against the live site.
 
 ## Lost the only admin login
 
