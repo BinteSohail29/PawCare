@@ -163,6 +163,8 @@
       });
     },
 
+    sendFeedback: function (body) { return request('/feedback', { method: 'POST', body: body }); },
+
     track: function (type, extra) {
       if (!CFG.telemetry) return Promise.resolve({ ok: true, skipped: true });
       return request('/events', {
@@ -292,6 +294,17 @@
     });
   }
 
+  /** The pop-up is a summary; each disease also has a full page of its own. */
+  function addPageLink(i) {
+    var box = document.getElementById('mc');
+    if (!box || typeof D === 'undefined' || !D[i]) return;
+    var ur = currentLang() === 'ur', p = document.createElement('p'), a = document.createElement('a');
+    a.href = (ur ? '/ur' : '') + '/diseases/' + D[i].n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    a.className = 'btn g'; a.style.cssText = 'display:inline-block;margin-top:4px';
+    a.textContent = ur ? 'مکمل صفحہ پڑھیں' : 'Read the full page';
+    p.appendChild(a); box.appendChild(p);
+  }
+
   /* ---------------------------------------------- non-invasive telemetry -- */
   /**
    * Observers and capture-phase listeners only. No page handler is replaced,
@@ -327,6 +340,7 @@
             entity: 'disease',
             entity_id: node ? node.textContent.slice(0, 120) : String(i),
           });
+          addPageLink(i);
         } catch (e) { /* ignore */ }
         return result;
       };

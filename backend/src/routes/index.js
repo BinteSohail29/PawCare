@@ -44,6 +44,7 @@ router.use(require('./checks'));
 router.use(require('./vets'));
 router.use(require('./contact'));
 router.use(require('./events'));
+router.use(require('./feedback'));
 router.use('/auth', require('./auth'));
 router.use('/admin', require('./admin'));
 

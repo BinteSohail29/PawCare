@@ -15,6 +15,7 @@ const contact = require('../services/contact');
 const contentSvc = require('../services/content');
 const vetsSvc = require('../services/vets');
 const analytics = require('../services/analytics');
+const feedback = require('../services/feedback');
 const audit = require('../services/audit');
 const { asyncH, ok, ApiError } = require('../utils/http');
 const { ipHashOf } = require('../utils/privacy');
@@ -95,6 +96,16 @@ router.delete('/messages/:id',
     return ok(res, r);
   })
 );
+
+/* ------------------------------------------------------------- feedback -- */
+
+router.get('/feedback', asyncH(async (_req, res) => ok(res, await feedback.list())));
+
+router.delete('/feedback/:id', editor, validate(idParam), asyncH(async (req, res) => {
+  await feedback.remove(req.params.id);
+  await track(req, 'feedback.delete', 'feedback', req.params.id);
+  return ok(res, { deleted: true });
+}));
 
 /* ------------------------------------------------------------- diseases -- */
 
