@@ -1,8 +1,9 @@
 'use strict';
 /**
- * Longer guides for the most important diseases, keyed by slug. Each one adds
- * to the short text in the database; a disease without a guide still gets a
- * page. Facts come from the sources listed with each guide. Never add drug
+ * A full guide for every disease, keyed by slug. Each one adds to the short
+ * text in the database; a new disease without a guide still gets a page. Most
+ * guides sit in articles-pets.js and articles-farm.js, in this same format.
+ * Facts come from the sources listed with each guide. Never add drug
  * names with doses here: PawCare tells people to get those from a vet.
  *
  * answer   one short paragraph that answers "what is it and what do I do"
@@ -31,6 +32,9 @@ const S = {
 module.exports = {
   updated: '2027-01-02',
   guides: {
+    ...require('./articles-pets'),
+    ...require('./articles-farm'),
+
     rabies: {
       sources: [S.woahRabies, S.whoRabies],
       en: {

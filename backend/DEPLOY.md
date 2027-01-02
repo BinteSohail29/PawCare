@@ -23,8 +23,8 @@ Check it: `https://<your-site>/api/health` should say `"status":"ok"`.
 
 - Every deployment writes a page per disease and per animal in English and
   Urdu, plus About, Privacy, `sitemap.xml`, `robots.txt` and `llms.txt`. Short
-  disease text comes from the database, longer guides and their sources from
-  `data/articles.js`. Redeploy after editing a disease through the admin API.
+  disease text comes from the database, the longer guides and their sources
+  from `data/articles*.js`. Redeploy after editing a disease through the admin API.
   Addresses follow the project's production domain.
 - The Privacy page (`data/site-pages.js`) describes what the code stores and
   which outside services it uses. Update it before adding ads or a new service.
